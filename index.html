@@ -766,7 +766,7 @@ window.addEventListener('hashchange',revisarHash);
 
 // ---------- cuenta, plan y reservas en línea (mismo sistema que Silla) ----------
 const API='https://script.google.com/macros/s/AKfycbzVAXe-wM8xVHy9DOyh-EbtR9cfySFpLNvnYqR4-ZqMQR1GYJzkrj-Sovw02bKuq2AH/exec';
-const VERSION_APP='mimo-1.0',LKEY='mimo_lic';
+const VERSION_APP='mimo-1.1',LKEY='mimo_lic';
 let L=(()=>{try{return JSON.parse(localStorage.getItem(LKEY))||{}}catch(e){return{}}})();
 function saveL(){try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){}}
 if(!L.id){L.id='mimo-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);L.primera=ymd(hoy());saveL()}
@@ -795,7 +795,7 @@ async function verificar(manual){
     const q=new URLSearchParams({id:L.id,nombre:N.dueña||'',barberia:N.nombre||'',whatsapp:N.whatsapp||'',correo:N.correo||'',v:VERSION_APP,_:Date.now()});
     const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),15000);
     const r0=await fetch(API+'?'+q.toString(),{signal:ctl.signal});clearTimeout(t);const j=await r0.json();
-    if(j&&j.ok){Object.assign(L,{estado:j.estado,hasta:j.hasta,gracia:j.gracia,precio:j.precio,cobro:j.cobro,transferir:j.transferir,codigo:j.codigo||L.codigo,revisado:Date.now()});saveL();if(manual)toast('¡Listo! Tu cuenta está activa');sincronizar();pedirNuevas()}
+    if(j&&j.ok){Object.assign(L,{estado:j.estado,hasta:j.hasta,gracia:j.gracia,precio:j.precio,cobro:j.cobro,transferir:j.transferir,codigo:j.codigo||L.codigo,promo:j.promo||null,revisado:Date.now()});saveL();if(manual)toast('¡Listo! Tu cuenta está activa');sincronizar();pedirNuevas()}
   }catch(e){if(manual)toast('Sin conexión: inténtalo con internet')}
   verificando=false;if(!document.getElementById('sheet').classList.contains('open'))render();
 }
@@ -869,8 +869,8 @@ function pedirNotif(){try{Notification.requestPermission().then(()=>render())}ca
 function waCobro(){const p=plan(),n=normTel(p.cobro);if(!n)return'';return wa(n,'Hola, quiero pagar mi plan de Mimo ('+clp(p.precio)+'/mes).\nNegocio: '+(st.negocio.nombre||'')+'\nNombre: '+(st.negocio.dueña||'')+'\nID: '+L.id)}
 function bannerPlan(){
   const p=plan();
-  if(p.estado==='prueba'&&p.dias>7)return`<div class="card" style="background:var(--soft);cursor:pointer;padding:10px 14px;font-size:13px" onclick="abrirPlanes()"><div class="row between" style="gap:8px"><span>✦ Prueba gratis: te quedan <b>${p.dias} días</b></span><span class="tag" style="background:var(--plum);color:#fff">Suscribirme</span></div></div>`;
-  if(p.estado==='prueba'&&p.dias<=7)return`<div class="card" style="background:var(--soft);cursor:pointer" onclick="abrirPlanes()">✦ ${p.dias===0?'Tu prueba gratis termina <b>hoy</b>':'Te quedan <b>'+p.dias+' día'+(p.dias===1?'':'s')+'</b> de prueba gratis'}. Toca para elegir tu plan.</div>`;
+  if(p.estado==='prueba'&&p.dias>7)return`<div class="card" style="background:var(--soft);cursor:pointer;padding:10px 14px;font-size:13px" onclick="abrirPlanes()"><div class="row between" style="gap:8px"><span>✦ Prueba gratis: te quedan <b>${p.dias} días</b>${promoAct()?'. 🔥 Si te suscribes ahora pagas <b>'+clp(+promoAct().planes[1]||3990)+'</b> al mes':''}</span><span class="tag" style="background:var(--plum);color:#fff">Suscribirme</span></div></div>`;
+  if(p.estado==='prueba'&&p.dias<=7)return`<div class="card" style="background:var(--soft);cursor:pointer" onclick="abrirPlanes()">✦ ${p.dias===0?'Tu prueba gratis termina <b>hoy</b>':'Te quedan <b>'+p.dias+' día'+(p.dias===1?'':'s')+'</b> de prueba gratis'}. ${promoAct()?'🔥 Última oportunidad de la promo: <b>'+clp(+promoAct().planes[1]||3990)+'</b> al mes.':'Toca para elegir tu plan.'}</div>`;
   if(p.estado==='vencido')return`<div class="card" style="background:var(--warnbg);cursor:pointer" onclick="abrirPlanes()">Tu plan venció. Tienes <b>${p.quedaGracia} día${p.quedaGracia===1?'':'s'}</b> para pagar antes de que Mimo se pause.</div>`;
   return'';
 }
@@ -1006,10 +1006,16 @@ function borrarSvc(){if(!confirmSvc){confirmSvc=true;toast('Toca otra vez para e
 // ---------- Planes de suscripción ----------
 const PLANES=[[1,0],[3,.10],[6,.15],[12,.20]];
 let planSel=12;
-function precioPlan(m){const p=plan().precio||4990,d=(PLANES.find(x=>x[0]===m)||[0,0])[1];return Math.round(p*m*(1-d)/10)*10}
+// Promo de lanzamiento: el servidor dice si aplica ($3.990 los primeros 3 meses si se suscribe en la prueba)
+function promoAct(){const pr=L.promo;if(!pr||!pr.planes||!Object.keys(pr.planes).length)return null;const t=new Date(),hs=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');if(pr.hasta&&pr.hasta<hs&&+pr.quedan>=3)return null;return pr}
+function precioNormal(m){const p=plan().precio||4990,d=(PLANES.find(x=>x[0]===m)||[0,0])[1];return Math.round(p*m*(1-d)/10)*10}
+function precioPlan(m){const pr=promoAct();return pr&&pr.planes[m]?+pr.planes[m]:precioNormal(m)}
+function promoHTML(){const pr=promoAct();if(!pr)return'';const mes=clp(+pr.planes[1]||3990);
+ return`<div style="border:1.5px solid var(--plum);background:var(--soft);border-radius:16px;padding:12px 14px;margin:12px 0 0;font-size:14px;line-height:1.45"><b style="color:var(--plum)">🔥 Promo de lanzamiento</b><br>${pr.hasta?`Suscríbete antes del <b>${fechaLarga(pr.hasta)}</b> y paga <b>${mes} al mes</b> los primeros 3 meses (normal ${clp(+pr.normal||4990)}). Los planes largos también salen con precio promo.`:`Te ${+pr.quedan===1?'queda <b>1 mes</b>':'quedan <b>'+(+pr.quedan)+' meses</b>'} con precio promo: <b>${mes}</b> en vez de ${clp(+pr.normal||4990)}.`}</div>`}
 function nombrePlan(m){return m===1?'1 mes':m===12?'1 año':m+' meses'}
 function planesBox(){const p=plan().precio||4990;
- return`<div id="planesBox"><div class="planes">${PLANES.map(([m,d])=>{const t=precioPlan(m);return`<div class="plan ${planSel===m?'on':''}" onclick="elegirPlan(${m})">${d?`<span class="dto">-${Math.round(d*100)}%</span>`:''}${m===12?'<span class="top">★ Mejor precio</span>':''}<b>${nombrePlan(m)}</b><div class="pr">${clp(t)}</div><small>${m===1?'cada mes':clp(Math.round(t/m))+' al mes'}</small>${d?`<small class="ah">Ahorras ${clp(p*m-t)}</small>`:''}</div>`}).join('')}</div>
+ const pr=promoAct();
+ return`<div id="planesBox">${promoHTML()}<div class="planes">${PLANES.map(([m,d])=>{const t=precioPlan(m),pm=pr&&pr.planes[m];return`<div class="plan ${planSel===m?'on':''}" onclick="elegirPlan(${m})">${d?`<span class="dto">-${Math.round(d*100)}%</span>`:''}${m===12?'<span class="top">★ Mejor precio</span>':''}${pm&&m===1?'<span class="dto">Promo</span>':''}<b>${nombrePlan(m)}</b>${pm?`<s class="muted" style="font-size:12px">${clp(precioNormal(m))}</s>`:''}<div class="pr">${clp(t)}</div><small>${m===1?(pm?'los primeros 3 meses':'cada mes'):clp(Math.round(t/m))+' al mes'}</small>${d||pm?`<small class="ah">Ahorras ${clp(p*m-t)}${m===1?' al mes':''}</small>`:''}</div>`}).join('')}</div>
  <button class="btn suscribir" onclick="pagarPlan(planSel)">✦ Suscribirme · ${clp(precioPlan(planSel))}</button>
  <p class="muted" style="text-align:center;margin:8px 0 0;font-size:12px">🔒 Pago seguro con Mercado Pago · tu plan se activa solo</p></div>`}
 function elegirPlan(m){planSel=m;const b=document.getElementById('planesBox');if(b)b.outerHTML=planesBox()}
@@ -1017,7 +1023,7 @@ function abrirPlanes(){document.getElementById('sheetIn').innerHTML=`<div class=
 async function pagarPlan(m){if(!navigator.onLine)return toast('Necesitas internet para pagar');toast('Abriendo Mercado Pago…');
  try{const j=await postAPI({accion:'checkout',id:L.id,meses:m});if(j.ok&&j.url){L.pagoPend=Date.now();saveL();location.href=j.url;return}
   if(j.error==='sin-registro'){await verificar();const k=await postAPI({accion:'checkout',id:L.id,meses:m});if(k.ok&&k.url){location.href=k.url;return}}}catch(e){}
- if(m===1){window.open('https://mpago.la/1dkyEa5','_blank')}else toast('No se pudo abrir el pago, intenta de nuevo')}
+ if(m===1&&!promoAct()){window.open('https://mpago.la/1dkyEa5','_blank')}else toast('No se pudo abrir el pago, intenta de nuevo')}
 function revisarRetornoPago(){const q=new URLSearchParams(location.search).get('pago');if(!q)return;try{history.replaceState(null,'',location.pathname)}catch(e){}
  if(q==='error'){toast('El pago no se completó. Puedes intentarlo de nuevo.');return}
  toast(q==='ok'?'¡Pago recibido! Activando tu plan…':'Tu pago está en revisión, te avisamos al activarse');let n=0;
