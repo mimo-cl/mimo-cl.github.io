@@ -49,13 +49,15 @@ ol{margin:10px 0 0;padding-left:22px}li{margin:7px 0}
 <div class="tabs"><button id="tA" onclick="ver('a')">🤖 Android</button><button id="tI" onclick="ver('i')">🍎 iPhone</button></div>
 
 <div id="vA" class="card">
- <button class="btn" id="bInst" onclick="instalar()">⬇️ Instalar Mimo gratis</button>
- <ol id="pasosA">
-  <li>Toca <b>Instalar Mimo gratis</b> y luego <b>Instalar</b>.</li>
-  <li>Si no aparece, toca los <b>3 puntos ⋮</b> de Chrome → <b>"Instalar app"</b> o <b>"Agregar a pantalla principal"</b>.</li>
-  <li>¡Lista! Mimo queda en tu inicio como una app 💅</li>
+ <a class="btn" id="bApk" href="mimo.apk" download="Mimo.apk" onclick="contar('descargar·apk')">⬇️ Descargar app Mimo (Android)</a>
+ <ol>
+  <li>Toca <b>Descargar app Mimo</b> y espera que termine (pesa muy poco).</li>
+  <li>Abre el archivo <b>Mimo.apk</b> desde la notificación o desde <b>Descargas</b>.</li>
+  <li>Si el teléfono avisa <b>"origen desconocido"</b>, toca <b>Configuración</b> → activa <b>"Permitir de esta fuente"</b> y vuelve atrás.</li>
+  <li>Toca <b>Instalar</b>. ¡Listo! Mimo queda en tu inicio 💅</li>
  </ol>
- <a class="btn sec" href="./">Abrir Mimo ahora</a>
+ <p class="muted" style="font-size:13px">Es normal el aviso: la app no viene de Play Store, pero es la oficial de Mimo.</p>
+ <button class="btn sec" id="bInst" onclick="instalar()">O usarla sin descargar (versión web)</button>
 </div>
 
 <div id="vI" class="card hide">
@@ -94,8 +96,14 @@ function origen(){const q=new URLSearchParams(location.search),f=(q.get('f')||q.
  for(const k of ['tiktok','instagram','facebook','whatsapp','google','youtube'])if(h.indexOf(k)>=0)return k;return h.slice(0,20)}catch(e){return 'directo'}}
 function contar(p){try{const dia=new Date().toISOString().slice(0,10),k='mv_'+p;if(localStorage.getItem(k)===dia)return;localStorage.setItem(k,dia);
  fetch(API_V+'?accion=visita&p='+encodeURIComponent(p)+'&f='+encodeURIComponent(origen())+'&t='+Date.now(),{mode:'no-cors',keepalive:true}).catch(()=>{})}catch(e){}}
-contar('descargar');
+// Si llega desde el botón "Abrir en Chrome" (r=1) no es una visita nueva: se cuenta como paso del embudo.
+if(new URLSearchParams(location.search).get('r')==='1')contar('descargar·chrome');else contar('descargar');
 if(/musical_ly|Bytedance|TikTok|Instagram|FBAN|FBAV/i.test(ua))document.getElementById('inapp').classList.remove('hide');
+// Android dentro de TikTok/Instagram: botón que abre esta página directo en Chrome (ahí sí se puede instalar).
+if(and&&/musical_ly|Bytedance|TikTok|Instagram|FBAN|FBAV/i.test(ua)){const box=document.getElementById('inapp'),q=new URLSearchParams(location.search);q.set('f',origen());q.set('r','1');
+ const dest=location.host+location.pathname+'?'+q.toString(),a=document.createElement('a');a.className='btn';a.style.marginTop='10px';a.textContent='🌐 Abrir en Chrome para instalar';
+ a.href='intent://'+dest+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent('https://'+dest)+';end';
+ box.insertBefore(a,box.querySelector('button'));}
 let dp=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});
 window.addEventListener('appinstalled',()=>{contar('descargar·instalada');alertita('¡Mimo quedó instalada! Búscala en tu inicio 💅')});
 function instalar(){contar('descargar·instalar');if(dp){dp.prompt();dp.userChoice.finally(()=>dp=null);return}
