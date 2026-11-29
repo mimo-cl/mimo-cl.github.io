@@ -146,17 +146,22 @@ details summary{cursor:pointer;color:var(--t2);font-size:13px;margin-top:6px}
 
   <!-- 6: visitas -->
   <div class="card">
-    <div class="head"><h2>Visitas a mimo-cl.github.io/descargar</h2><span class="tiny">1 por teléfono al día</span></div>
+    <div class="head"><h2>Visitas a la página de descarga</h2>
+      <div class="tabs" id="tVis"><button data-a="Mimo" class="on">Mimo</button><button data-a="Silla">Silla</button><button data-a="Contador">Contador</button></div></div>
+    <p class="tiny" id="vUrl" style="margin:-4px 0 10px"></p>
     <div class="grid g4" style="margin-bottom:10px">
       <div class="kpi" style="background:var(--s2);border:0"><div class="l">Hoy</div><div class="v" id="vHoy">–</div></div>
       <div class="kpi" style="background:var(--s2);border:0"><div class="l">Esta semana</div><div class="v" id="vSem">–</div></div>
       <div class="kpi" style="background:var(--s2);border:0"><div class="l">Este mes</div><div class="v" id="vMes">–</div></div>
-      <div class="kpi" style="background:var(--s2);border:0"><div class="l">Tocaron "Instalar" (mes)</div><div class="v" id="vInst">–</div><div class="tiny" id="vInstS"></div></div>
+      <div class="kpi" style="background:var(--s2);border:0"><div class="l">Registros nuevos (mes)</div><div class="v" id="vReg">–</div><div class="tiny">gente que abrió la app</div></div>
     </div>
-    <div id="chVis"></div>
+    <h2>Embudo de este mes</h2>
+    <div id="embudo"></div>
+    <p class="tiny" id="vNota" style="margin-top:6px"></p>
+    <div id="chVis" style="margin-top:12px"></div>
     <h2 style="margin-top:14px">¿De dónde llegan? (este mes)</h2>
     <div id="fuentes"></div>
-    <p class="tiny" style="margin-top:10px">Para medir TikTok, usa este enlace en tu bio y videos: <b>mimo-cl.github.io/descargar?f=tiktok</b> (igual cuenta "tiktok" si lo abren dentro de la app de TikTok).</p>
+    <p class="tiny" style="margin-top:10px" id="vTip"></p>
   </div>
   <p class="tiny" style="text-align:center">Los datos se guardan en este teléfono: si no hay internet, ves la última actualización.</p>
 </section>
@@ -373,19 +378,35 @@ function reservas() {
     : '<div class="empty">Sin reservas por enlace en los últimos 30 días.</div>';
 }
 
-function visitas() {
-  const v = D.visitas;
-  $('vHoy').textContent = fmt(v.hoy); $('vSem').textContent = fmt(v.semana); $('vMes').textContent = fmt(v.mes);
-  const toques = (v.eventos || {})['descargar·instalar'] || 0, inst = (v.eventos || {})['descargar·instalada'] || 0;
-  $('vInst').textContent = fmt(toques);
-  $('vInstS').textContent = (v.mes ? Math.round(toques / v.mes * 100) + '% de las visitas' : '') + (inst ? ' · ' + inst + ' instaladas' : '');
-  const ds = dias(30);
-  barras($('chVis'), ds.map(f => ({ k: f, label: fCorta(f), vals: { Visitas: v.diario[f] || 0 } })), ['Visitas'], ['var(--c1)'], { h: 160, aria: 'Visitas por día, 30 días' });
-  const fu = Object.entries(v.fuentes || {}).sort((a, b) => b[1] - a[1]), max = Math.max(1, ...fu.map(x => x[1]));
-  const nom = { tiktok: 'TikTok', instagram: 'Instagram', facebook: 'Facebook', whatsapp: 'WhatsApp', google: 'Google', directo: 'Directo / sin origen' };
-  $('fuentes').innerHTML = fu.length ? fu.map(([k, n]) => `<div class="bar-row"><span>${esc(nom[k] || k)}</span><span class="tr"><i style="width:${n / max * 100}%;background:var(--c1)"></i></span><span class="n">${n}</span></div>`).join('')
-    : '<div class="empty">Aún no hay visitas registradas este mes.</div>';
+let appVis = 'Mimo';
+const WEB = { Mimo: 'mimo-cl.github.io/descargar', Silla: 'sillapp.github.io/descargar', Contador: 'página de descarga de Contador' };
+// Visitas de una app. Si el servidor aún no separa por app, arma Silla con los totales del mes.
+function visApp(a) {
+  const v = D.visitas || {};
+  if (v.porApp && v.porApp[a]) return v.porApp[a];
+  const ev = v.eventos || {};
+  if (a === 'Mimo') return { hoy: v.hoy, semana: v.semana, mes: v.mes, diario: v.diario || {}, fuentes: v.fuentes || {}, chrome: ev['descargar·chrome'] || 0, instalar: ev['descargar·instalar'] || 0, instaladas: ev['descargar·instalada'] || 0 };
+  return { hoy: null, semana: null, mes: ev['silla-descargar'] || 0, diario: {}, fuentes: {}, chrome: ev['silla-descargar·chrome'] || 0, instalar: ev['silla-descargar·instalar'] || 0, instaladas: ev['silla-descargar·instalada'] || 0, parcial: true };
 }
+function visitas() {
+  const v = visApp(appVis), reg = (D.apps[appVis] || {}).mes || 0;
+  const n = x => x == null ? '–' : fmt(x);
+  $('vUrl').textContent = WEB[appVis] + ' · 1 visita por teléfono al día';
+  $('vHoy').textContent = n(v.hoy); $('vSem').textContent = n(v.semana); $('vMes').textContent = n(v.mes); $('vReg').textContent = fmt(reg);
+  const pasos = [['Visitaron la página', v.mes], ['Desde TikTok/Instagram la abrieron en Chrome', v.chrome], ['Descargaron la APK', v.apk], ['Usaron la versión web', v.instalar], ['Se registraron en la app', reg]];
+  const max = Math.max(1, v.mes || 0, reg);
+  $('embudo').innerHTML = pasos.map(([t, x]) => `<div class="bar-row" style="grid-template-columns:1fr 90px 44px"><span>${t}</span><span class="tr"><i style="width:${(x || 0) / max * 100}%;background:${COL[appVis]}"></i></span><span class="n">${fmt(x || 0)}</span></div>`).join('');
+  const tk = (v.fuentes || {}).tiktok || 0;
+  $('vNota').textContent = (v.mes && tk / v.mes > 0.5 ? 'La mayoría llega desde dentro de TikTok, donde no se puede instalar: tienen que abrirla en Chrome. ' : '') +
+    'Mucha gente usa la app directo sin instalarla, por eso "Se registraron" es la cifra que más importa.' + (v.parcial ? ' (Hoy/semana y el gráfico de Silla aparecen cuando se actualice el servidor.)' : '');
+  barras($('chVis'), dias(30).map(f => ({ k: f, label: fCorta(f), vals: { Visitas: (v.diario || {})[f] || 0 } })), ['Visitas'], [COL[appVis]], { h: 160, aria: 'Visitas por día, 30 días' });
+  const fu = Object.entries(v.fuentes || {}).sort((a, b) => b[1] - a[1]), mx = Math.max(1, ...fu.map(x => x[1]));
+  const nom = { tiktok: 'TikTok', instagram: 'Instagram', ig: 'Instagram', facebook: 'Facebook', fb: 'Facebook', whatsapp: 'WhatsApp', google: 'Google', directo: 'Directo / sin origen' };
+  $('fuentes').innerHTML = fu.length ? fu.map(([k, c]) => `<div class="bar-row"><span>${esc(nom[k] || k)}</span><span class="tr"><i style="width:${c / mx * 100}%;background:${COL[appVis]}"></i></span><span class="n">${c}</span></div>`).join('')
+    : '<div class="empty">' + (v.parcial ? 'El detalle por origen de Silla aparece cuando se actualice el servidor.' : 'Aún no hay visitas registradas este mes.') + '</div>';
+  $('vTip').innerHTML = 'Para medir TikTok, usa este enlace en tu bio y videos: <b>' + WEB[appVis] + '?f=tiktok</b>';
+}
+$('tVis').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; appVis = b.dataset.a; $('tVis').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); visitas(); });
 
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (D && !$('app').classList.contains('hide')) { graficoNuevos(); graficoIngresos(); visitas(); } }, 200); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => { });
