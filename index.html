@@ -681,9 +681,11 @@ async function qrCanvas(txt,size){
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function florC(c,x,y,r,col){c.save();c.translate(x,y);c.fillStyle=col;for(let k=0;k<5;k++){const a=k*2*Math.PI/5-Math.PI/2;c.beginPath();c.arc(Math.cos(a)*r*.55,Math.sin(a)*r*.55,r*.5,0,7);c.fill()}c.fillStyle='#fff';c.beginPath();c.arc(0,0,r*.24,0,7);c.fill();c.restore()}
 // Fondos para historias: 12 diseños que se van turnando para que no se repitan.
-const FONDOS=['Algodón','Lavanda','Durazno','Menta','Rosa bebé','Cielo','Crema dorada','Coral','Mármol','Jardín','Rayos','Cuadrillé'];
-let FONDO=null;
-function fondoHoy(k){const t=['horas','servicio','diseno','oferta','qr'].indexOf(k);return (nDia()+(t<0?0:t)*5)%FONDOS.length}
+const FONDOS=['Algodón','Lavanda','Durazno','Menta','Rosa bebé','Cielo','Crema dorada','Coral','Mármol','Jardín','Rayos','Cuadrillé','Esmaltes','Manicure francesa','Íconos de tu rubro','Marco de tu rubro','Destellos de tu rubro','Pinceladas'];
+const MOTIVOS={unas:['💅','💖','✨','🌸','💎'],pestanas:['👁️','✨','🦋','💫','🖤'],pelo:['✂️','🎀','✨','💇‍♀️','🌸'],masajes:['🌿','🪷','🕯️','🍃','✨'],depilacion:['🌸','✨','🍯','🌷','💗'],facial:['🧖‍♀️','🫧','🌿','✨','🍃'],spa:['🛁','🫧','🕯️','🌿','🌸'],maquillaje:['💄','💋','✨','🌸','💖'],pies:['🦶','🌺','🐚','✨','🌸']};
+let FONDO=null,FRUBRO=null;
+function rubroFondo(){const r=FRUBRO||(st.negocio.rubros||[])[0]||'unas';return MOTIVOS[r]?r:'unas'}
+function fondoHoy(k){const t=['horas','servicio','diseno','oferta','qr'].indexOf(k);return (nDia()*7+(t<0?0:t)*5)%FONDOS.length}
 function fondoRedes(c,W,H,hist){const f=FONDO==null?nDia()%FONDOS.length:((FONDO%FONDOS.length)+FONDOS.length)%FONDOS.length;
   let sd=f*977+13;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
   const lin=(cs)=>{const g=c.createLinearGradient(0,0,W,H);cs.forEach((x,i)=>g.addColorStop(i/(cs.length-1),x));c.fillStyle=g;c.fillRect(0,0,W,H)};
@@ -715,10 +717,40 @@ function fondoRedes(c,W,H,hist){const f=FONDO==null?nDia()%FONDOS.length:((FONDO
     glow(W/2,H/2,560,'rgba(255,255,255,.85)')}
   else if(f===10){lin(['#fff0f6','#fff9fb','#ffe3ee']);c.save();c.translate(W/2,-40);for(let k=0;k<36;k++){c.rotate(Math.PI*2/36);c.fillStyle=k%2?'rgba(240,150,190,.10)':'rgba(255,255,255,0)';c.beginPath();c.moveTo(0,0);c.lineTo(-90,H*1.6);c.lineTo(90,H*1.6);c.closePath();c.fill()}c.restore();
     glow(W/2,H,700,'rgba(255,214,232,.8)');brillo(W-140,top,60);brillo(150,bot,50)}
+  else if(f===12){lin(['#fff1f6','#fffafc','#fde4ee']);const cols=['#f28cb1','#c98bf0','#ff9f8a','#8cc8f2','#f7c46c','#e66a9a','#9fd9b9'];
+    for(let i=0;i<16;i++){const x=70+rnd()*(W-140),y=70+rnd()*(H-140),k=.7+rnd()*.7,col=cols[i%cols.length];c.save();c.translate(x,y);c.rotate((rnd()-.5)*.9);c.scale(k,k);c.globalAlpha=.32;
+      c.fillStyle=col;rr(c,-34,-20,68,92,22);c.fill();c.fillStyle='rgba(255,255,255,.7)';rr(c,-22,-8,12,60,6);c.fill();c.fillStyle='#5b4a5f';rr(c,-16,-70,32,52,8);c.fill();c.fillRect(-8,-24,16,8);c.restore()}
+    glow(W/2,H/2,600,'rgba(255,255,255,.8)')}
+  else if(f===13){lin(['#fff3f7','#fffbfd','#f8e6f1']);const cols=['#f6a6c4','#f3c1d6','#e9a0c8','#d8b4f0'];
+    for(let r0=0,y=40;y<H+80;y+=190,r0++)for(let x=(r0%2?40:135);x<W+60;x+=190){c.save();c.translate(x,y);c.rotate(r0%2?.25:-.25);c.globalAlpha=.30;c.fillStyle=cols[(r0+Math.round(x/190))%4];
+      c.beginPath();c.moveTo(-34,60);c.lineTo(-34,-10);c.quadraticCurveTo(-34,-62,0,-70);c.quadraticCurveTo(34,-62,34,-10);c.lineTo(34,60);c.closePath();c.fill();
+      c.fillStyle='rgba(255,255,255,.95)';c.beginPath();c.moveTo(-34,-14);c.quadraticCurveTo(-34,-62,0,-70);c.quadraticCurveTo(34,-62,34,-14);c.quadraticCurveTo(0,-34,-34,-14);c.fill();c.restore()}
+    glow(W/2,H/2,620,'rgba(255,255,255,.82)')}
+  else if(f===14){lin(['#fdf0f7','#fffafd','#eef4ff']);const m=MOTIVOS[rubroFondo()];c.save();c.globalAlpha=.20;c.textAlign='center';c.font='64px sans-serif';
+    for(let r0=0,y=70;y<H+40;y+=130,r0++)for(let x=(r0%2?70:135),k=0;x<W+40;x+=130,k++)c.fillText(m[(r0+k)%m.length],x,y);c.restore();glow(W/2,H/2,600,'rgba(255,255,255,.85)')}
+  else if(f===15){lin(['#fff6ef','#fffdfb','#fdebf3']);const m=MOTIVOS[rubroFondo()];c.save();c.textAlign='center';c.globalAlpha=.75;
+    const paso=96;let k=0;for(let x=50;x<W;x+=paso){c.font=(k%2?'44px':'58px')+' sans-serif';c.fillText(m[k%m.length],x,70);c.fillText(m[(k+2)%m.length],x,H-30);k++}
+    for(let y=170;y<H-90;y+=paso){c.font=(k%2?'44px':'58px')+' sans-serif';c.fillText(m[k%m.length],44,y);c.fillText(m[(k+3)%m.length],W-44,y);k++}c.restore()}
+  else if(f===16){lin(['#f4ecff','#fff8fc','#ffe9f2']);const m=MOTIVOS[rubroFondo()];c.save();c.textAlign='center';
+    for(let i=0;i<22;i++){const sz=30+rnd()*70;c.globalAlpha=.18+rnd()*.3;c.font=sz+'px sans-serif';c.fillText(m[i%m.length],rnd()*W,rnd()*H)}c.restore();glow(W/2,H/2,560,'rgba(255,255,255,.8)')}
+  else if(f===17){lin(['#fff7f2','#fffdfb','#fbe9ef']);const cols=['rgba(242,140,177,.28)','rgba(201,139,240,.22)','rgba(255,190,140,.26)'];
+    for(let i=0;i<7;i++){c.save();c.strokeStyle=cols[i%3];c.lineCap='round';c.lineWidth=60+rnd()*70;c.beginPath();const y0=rnd()*H;c.moveTo(-60,y0);c.bezierCurveTo(W*.3,y0+(rnd()-.5)*400,W*.7,y0+(rnd()-.5)*400,W+60,y0+(rnd()-.5)*300);c.stroke();c.restore()}
+    glow(W/2,H/2,560,'rgba(255,255,255,.8)')}
   else{lin(['#ffeef5','#fff8fb','#fde6f0']);c.save();c.fillStyle='rgba(235,140,180,.10)';for(let x=0;x<W;x+=80)c.fillRect(x,0,40,H);for(let y=0;y<H;y+=80)c.fillRect(0,y,W,40);c.restore();
     glow(W/2,H/2,620,'rgba(255,255,255,.8)');florC(c,W-130,top,70,'rgba(247,188,213,.95)')}
   c.textAlign='center';c.shadowBlur=0;c.shadowColor='transparent';c.globalAlpha=1;
 }
+// Franja libre para el sticker "Enlace" de Instagram (siempre en el mismo lugar, sobre la barra de respuesta)
+function franjaLink(c,W,H){const bw=640,bh=124,x=W/2-bw/2,y=H-330;
+  c.save();c.shadowColor='rgba(160,70,120,.22)';c.shadowBlur=30;c.shadowOffsetY=10;c.fillStyle='rgba(255,255,255,.88)';rr(c,x,y,bw,bh,bh/2);c.fill();c.restore();
+  c.save();c.setLineDash([14,10]);c.strokeStyle='rgba(194,85,138,.55)';c.lineWidth=4;rr(c,x+8,y+8,bw-16,bh-16,(bh-16)/2);c.stroke();c.restore();
+  c.textAlign='center';c.fillStyle='#c2558a';c.font="800 46px Quicksand,Poppins,system-ui,sans-serif";c.fillText('🔗 Toca aquí y reserva',W/2,y+bh/2+16);return y}
+async function pieReserva(c,W,H,yMin,LK){const san="Quicksand,Poppins,system-ui,sans-serif",band=H-330;
+  let qs=190;const libre=band-70-(yMin+30);if(libre<qs+48)qs=Math.max(120,libre-48);const box=qs+48,qy=band-70-box;
+  c.save();c.shadowColor='rgba(160,70,120,.3)';c.shadowBlur=50;c.shadowOffsetY=18;c.fillStyle='#fff';rr(c,W/2-box/2,qy,box,box,40);c.fill();c.restore();
+  const q=await qrCanvas(LK,qs);c.imageSmoothingEnabled=false;c.drawImage(q,W/2-qs/2,qy+24,qs,qs);c.imageSmoothingEnabled=true;
+  c.textAlign='center';c.fillStyle='#a14d78';c.font=`700 34px ${san}`;c.fillText('📷 Escanea el código o toca el enlace',W/2,band-24);
+  franjaLink(c,W,H)}
 // Logo del negocio (si subió uno) o el de Mimo
 async function imgLogo(){try{return await cargarImg(st.negocio.logo||'icon-192.png')}catch(e){try{return await cargarImg('icon-192.png')}catch(e2){return null}}}
 function dibujaLogo(c,im,x,y,s){if(!im)return;c.save();c.shadowColor='rgba(160,70,120,.35)';c.shadowBlur=30;c.shadowOffsetY=10;c.fillStyle='#fff';c.beginPath();c.arc(x,y,s/2+8,0,7);c.fill();c.restore();
@@ -744,6 +776,7 @@ async function imagenRedes(tipo){
   y=cy+cw+86;
   c.fillStyle='#a14d78';c.font=`700 42px ${san}`;c.fillText(hist?'📷 Escanea o toca el enlace 👇':'📷 Escanea con tu cámara',W/2,y);y+=56;
   c.fillStyle='#8a7a8f';c.font=`600 30px ${san}`;let lk=LK.replace(/^https?:\/\//,'');c.fillText(lk,W/2,y);
+  if(hist)franjaLink(c,W,H);c.textAlign='center';
   c.fillStyle='rgba(154,138,159,.95)';c.font=`600 28px ${san}`;c.fillText('Reservas en línea con Mimo',W/2,H-(hist?130:60));
   return await new Promise(ok=>cv.toBlob(ok,'image/png'))}
 async function compartirImagen(tipo){
@@ -765,7 +798,7 @@ async function instaHistoria(){
   <p class="muted">${ok?'✓ Tu enlace ya está copiado.':'Copia tu enlace del cuadro (mantén presionado → Copiar).'} Te armamos una historia lista con tu nombre y tu QR:</p>
   <div class="card"><b>1. Elige Instagram → "Historias"</b><div class="muted">En el menú que se abre al compartir.</div></div>
   <div class="card"><b>2. Toca 🙂 Stickers → "Enlace" y pega</b><div class="muted">Mantén presionado el cuadro y "Pegar".</div></div>
-  <div class="card"><b>3. Cambia el texto del sticker a "Reserva aquí ✨"</b><div class="muted">Ponlo sobre "Escanea o toca el enlace" y publica.</div></div>
+  <div class="card"><b>3. Cambia el texto del sticker a "Reserva aquí ✨"</b><div class="muted">Ponlo sobre la franja "🔗 Toca aquí y reserva" y publica.</div></div>
   <button class="btn" style="width:100%;margin-bottom:8px" onclick="compartirImagen('historia')">${sic('ig')} Abrir de nuevo para compartir</button>
   <button class="ghost" style="width:100%;margin-bottom:8px" onclick="igPerfil()">Ponerlo en mi perfil de Instagram</button>
   <button class="ghost" style="width:100%" onclick="closeSheet()">Listo</button>`;openSheet();
@@ -1221,7 +1254,7 @@ const TOUR_PUB=[
  {tab:'publicar',q:'#view .pubc button',t:'1. Toca Crear',p:'Se abre la vista previa de la historia antes de compartirla.'},
  {tab:'publicar',hoja:'prev',q:'#sheetIn .chips',t:'2. Historia o Publicación',p:'<b>Historia</b> es vertical (estados e historias). <b>Publicación</b> es cuadrada, para el muro de Instagram o Facebook.'},
  {tab:'publicar',hoja:'prev',q:'#sheetIn .pvbox',t:'3. Revisa la imagen',p:'Así se va a ver. Lleva tu nombre, la información y tu QR para reservar.'},
- {tab:'publicar',hoja:'prev',q:'btn:🎨',t:'Otro fondo',p:'Hay <b>12 fondos</b> distintos. Cada día se usa uno diferente, y con este botón lo cambias cuando quieras.'},
+ {tab:'publicar',hoja:'prev',q:'btn:🎨',t:'Otro fondo',p:'Hay <b>18 fondos</b>, varios con motivos de lo que haces (uñas, pestañas, pelo…). Cada día se usa uno diferente, y con este botón lo cambias cuando quieras.'},
  {tab:'publicar',hoja:'prev',q:'#sheetIn .pvtxt',t:'Texto para acompañar',p:'Se manda junto con la imagen, con tu enlace de reservas.'},
  {tab:'publicar',hoja:'prev',q:'btn:Compartir',t:'4. Compartir',p:'Elige Instagram, WhatsApp o Facebook. En Instagram agrega el sticker <b>Enlace</b> y pega (ya queda copiado).'},
  {tab:'publicar',hoja:'prev',q:'btn:↻ Otra',t:'Otra',p:'¿No te gusta? Cambia a otro servicio o diseño.'},
@@ -1238,12 +1271,13 @@ const TOUR_SVC=[
 const TOUR_LOGO=[
  {tab:'ajustes',q:'#aj-diseno',t:'Sube tu logo',p:'Aquí subes el logo de tu negocio. Aparece en tu app, en tus historias y en tu página de reservas.'},
  {tab:'publicar',hoja:'prev',q:'#sheetIn .pvbox',t:'Tu logo en las historias',p:'Las historias llevan tu logo arriba, con tu nombre. Si no tienes logo, sale el de Mimo.'},
- {tab:'publicar',hoja:'prev',q:'btn:🎨',t:'12 fondos',p:'Cada día se usa un fondo distinto para que tus historias no se repitan. Tócalo para ver los demás.'},
+ {tab:'publicar',hoja:'prev',q:'btn:🎨',t:'18 fondos',p:'Cada día se usa un fondo distinto, varios con motivos de tu rubro (esmaltes, uñas, íconos). Tócalo para ver los demás.'},
+ {tab:'publicar',hoja:'prev',q:'#sheetIn .pvbox',t:'Franja para tu enlace',p:'Abajo de cada historia queda la franja <b>🔗 Toca aquí y reserva</b>. En Instagram pon el sticker <b>Enlace</b> encima.'},
  {tab:'reservar',q:'.rhero',t:'Tu página de reservas',p:'Tus clientas también ven tu logo cuando reservan su hora.'},
  {t:'¡Listo! 🎨',p:'Sube tu logo en Ajustes → Diseño si todavía no lo tienes.'}];
 const NOVEDADES=[
  ['📣','Historias automáticas con vista previa','Cada día te dejamos historias listas. Las ves antes de compartir, eliges Historia o Publicación, y van con su texto.',()=>abrirTour(TOUR_PUB)],
- ['🎨','Tu logo y 12 fondos','Tus historias llevan tu logo y cambian de fondo cada día. Tu logo también sale en tu página de reservas.',()=>abrirTour(TOUR_LOGO)],
+ ['🎨','Tu logo y 18 fondos','Tus historias llevan tu logo, cambian de fondo cada día (con diseños de tu rubro) y dejan una franja para el sticker de enlace.',()=>abrirTour(TOUR_LOGO)],
  ['🧭','Guía nueva paso a paso','Te muestra cada parte de la app en la pantalla real.',()=>abrirTour()],
  ['💅','Servicios más claros','Las casillas dicen Minutos y Precio, y Mimo te avisa si algo no cuadra.',()=>abrirTour(TOUR_SVC)]];
 function verNovedades(){document.getElementById('sheetIn').innerHTML=`<div class="row between"><h3>✨ Novedades en Mimo</h3><button class="ghost sm" onclick="cerrarNov()">Cerrar</button></div>
@@ -1381,11 +1415,7 @@ async function imagenHoras(){
       c.fillStyle='#c2558a';c.font=`800 ${multi?40:48}px ${san}`;c.fillText(hm(ver[i]),x0+pw/2,y0+ph/2+(multi?14:17))}
     y+=rows*(ph+gap);if(hs.length>max){c.fillStyle='#8a7a8f';c.font=`700 32px ${san}`;c.fillText('y '+(hs.length-max)+' más…',W/2,y+20);y+=40}
   }
-  const qs=230,qy=Math.max(y+60,H-560);
-  c.save();c.shadowColor='rgba(160,70,120,.3)';c.shadowBlur=50;c.shadowOffsetY=18;c.fillStyle='#fff';rr(c,W/2-qs/2-30,qy,qs+60,qs+60,44);c.fill();c.restore();
-  const q=await qrCanvas(LK,qs);c.imageSmoothingEnabled=false;c.drawImage(q,W/2-qs/2,qy+30,qs,qs);c.imageSmoothingEnabled=true;
-  y=qy+qs+60+70;c.fillStyle='#a14d78';c.font=`800 44px ${san}`;c.fillText('👆 Reserva tu hora aquí',W/2,y);y+=50;
-  c.fillStyle='#8a7a8f';c.font=`600 30px ${san}`;c.fillText(LK.replace(/^https?:\/\//,''),W/2,y);
+  await pieReserva(c,W,H,y,LK);
   return await new Promise(ok=>cv.toBlob(ok,'image/png'))}
 
 // ---------- Plan de publicaciones ----------
@@ -1470,10 +1500,10 @@ function pintarPrev(){const it=PV.it,T=PUB_TIPOS[it[0]],ok=pubHecho(it[0]);
     if(!b){bx.innerHTML='<div class="muted">Necesitas internet para crear la imagen</div>';return}
     if(PV.url)URL.revokeObjectURL(PV.url);PV.blob=b;PV.url=URL.createObjectURL(b);bx.innerHTML=`<img src="${PV.url}" alt="Vista previa">`}).catch(()=>{const bx=document.querySelector('#sheetIn .pvbox');if(bx&&n0===PV.n)bx.innerHTML='<div class="muted">Necesitas internet para crear la imagen</div>'});
   PV.blob=null}
-async function imagenPrev(it,hist){const[k,x]=it;FONDO=PV.f;
+async function imagenPrev(it,hist){const[k,x]=it;FONDO=PV.f;FRUBRO=k==='servicio'?(svc(x)||{}).rubro:k==='diseno'?(svc((st.catalogo.find(z=>z.id===x)||{}).servicioId)||{}).rubro:null;
   try{if(k==='qr')return await imagenRedes(hist?'historia':'post');
   let b;if(k==='horas'){const ds=diasAbiertos(4),i=ds.indexOf(x);hlSel=i<0?0:i;b=await imagenHoras()}else b=await imagenPub(k,x);
-  return hist?b:await aPost(b)}finally{FONDO=null}}
+  return hist?b:await aPost(b)}finally{FONDO=null;FRUBRO=null}}
 async function aPost(blob){const im=await cargarImg(URL.createObjectURL(blob)),W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
   fondoRedes(c,W,H,false);const ih=H-90,iw=Math.round(ih*im.width/im.height),x=(W-iw)/2,y=45;
   c.save();c.shadowColor='rgba(160,70,120,.35)';c.shadowBlur=50;c.shadowOffsetY=18;c.fillStyle='#fff';rr(c,x,y,iw,ih,40);c.fill();c.restore();
@@ -1497,7 +1527,7 @@ function textoPub(it){const[k,x]=it,n=st.negocio.nombre||'mi salón',LK='\n👉 
 async function copiarTextoPub(i){const it=(window._pubL||pubHoy())[i];if(!it)return;try{await navigator.clipboard.writeText(textoPub(it));toast('Texto copiado: pégalo en tu publicación o estado')}catch(e){toast('No se pudo copiar')}}
 function consejoLink(sig){if((L.tipIG||0)>=3)return sig();L.tipIG=(L.tipIG||0)+1;saveL();window._tipSig=sig;
   document.getElementById('sheetIn').innerHTML=`<h3 style="margin-top:0">🔗 Para que tu enlace se pueda tocar</h3><p class="muted" style="margin:0 0 10px">Instagram no deja que otra app ponga el enlace sola. Te lo dejamos <b>copiado</b>; en la historia haz esto:</p>
-   <ol class="igpasos"><li>Toca el ícono de <b>stickers</b> 🙂 arriba.</li><li>Elige <b>🔗 Enlace</b> y mantén presionado para <b>Pegar</b>.</li><li>Toca <b>Personalizar texto</b> y escribe <b>Reserva tu hora</b>. Ponlo sobre el QR.</li></ol>
+   <ol class="igpasos"><li>Toca el ícono de <b>stickers</b> 🙂 arriba.</li><li>Elige <b>🔗 Enlace</b> y mantén presionado para <b>Pegar</b>.</li><li>Toca <b>Personalizar texto</b> y escribe <b>Reserva tu hora</b>. Ponlo sobre la franja <b>🔗 Toca aquí y reserva</b>.</li></ol>
    <div class="iglink">${esc(enlaceReserva().replace(/^https?:\/\//,''))}</div>
    <button style="width:100%;margin-top:12px" onclick="closeSheet();window._tipSig&&window._tipSig()">Entendido, crear historia</button>`;openSheet()}
 function recomendarMimo(){const url=EXTRAS.apk||'https://mimo-cl.github.io/';
@@ -1523,20 +1553,16 @@ async function imagenPub(k,x){
     y+=30;c.fillStyle='#c2558a';c.font=`800 84px ${san}`;c.fillText('desde '+clp(s.precio),W/2,y);y+=78;
     c.fillStyle='#8a7a8f';c.font=`700 44px ${san}`;c.fillText('⏱ '+dur(s.min),W/2,y)}
   if(k==='diseno'){const d=st.catalogo.find(z=>z.id===x),s=svc(d.servicioId);
-    const im=await cargarImg(imgDe(d)),bw=820,bh=980,bx=W/2-bw/2,by=260;
+    const im=await cargarImg(imgDe(d)),bw=720,bh=820,bx=W/2-bw/2,by=270;
     c.save();c.shadowColor='rgba(160,70,120,.35)';c.shadowBlur=60;c.shadowOffsetY=24;c.fillStyle='#fff';rr(c,bx-22,by-22,bw+44,bh+44,70);c.fill();c.restore();
     c.save();rr(c,bx,by,bw,bh,54);c.clip();const sc=Math.max(bw/im.width,bh/im.height),iw=im.width*sc,ih=im.height*sc;c.drawImage(im,bx+(bw-iw)/2,by+(bh-ih)/2,iw,ih);c.restore();
     y=by+bh+120;c.fillStyle='#4a3a4f';c.font=`700 72px ${ser}`;c.fillText(envolver(c,d.nombre,W-160)[0],W/2,y);y+=66;
     c.fillStyle='#a14d78';c.font=`700 40px ${san}`;c.fillText((s?s.nombre:'')+(+d.precio?' · +'+clp(d.precio):''),W/2,y)}
   if(k==='oferta'){const o=pubCfg().oferta;
     y=520;pill('✨ OFERTA ✨',y,64,'#f0a03a','#e0568f');
-    y+=200;c.fillStyle='#4a3a4f';c.font=`800 104px ${ser}`;for(const l of envolver(c,o.t,W-140).slice(0,4)){c.fillText(l,W/2,y);y+=118}
+    y+=200;c.fillStyle='#4a3a4f';c.font=`800 104px ${ser}`;for(const l of envolver(c,o.t,W-140).slice(0,3)){c.fillText(l,W/2,y);y+=118}
     if(o.d){y+=20;c.fillStyle='#8a7a8f';c.font=`700 46px ${san}`;for(const l of envolver(c,o.d,W-180).slice(0,2)){c.fillText(l,W/2,y);y+=58}}}
-  const qs=220,qy=H-560;
-  c.save();c.shadowColor='rgba(160,70,120,.3)';c.shadowBlur=50;c.shadowOffsetY=18;c.fillStyle='#fff';rr(c,W/2-qs/2-28,qy,qs+56,qs+56,42);c.fill();c.restore();
-  const q=await qrCanvas(LK,qs);c.imageSmoothingEnabled=false;c.drawImage(q,W/2-qs/2,qy+28,qs,qs);c.imageSmoothingEnabled=true;
-  y=qy+qs+56+70;c.fillStyle='#a14d78';c.font=`800 44px ${san}`;c.fillText('👆 Reserva tu hora aquí',W/2,y);y+=50;
-  c.fillStyle='#8a7a8f';c.font=`600 30px ${san}`;c.fillText(LK.replace(/^https?:\/\//,''),W/2,y);
+  await pieReserva(c,W,H,y,LK);
   return await new Promise(ok=>cv.toBlob(ok,'image/png'))}
 function pubPendiente(){const P=pubCfg();if(!P.on||!st.negocio.registrado||!pubHoyDia())return null;const ahora=hm(new Date().getHours()*60+new Date().getMinutes());if(!P.horas.some(h=>ahora>=h))return null;const L0=pubHoy(),f=L0.filter(i=>!pubHecho(i[0])).length;return f?f:null}
 function bannerPub(){const f=pubPendiente();return f&&dia===ymd(hoy())?`<div class="card pubban" onclick="go('publicar')"><i>📣</i><div style="flex:1"><b>Hoy toca publicar</b><div class="muted">${f} ${f>1?'historias listas':'historia lista'} para tus redes</div></div><span style="color:var(--plum);font-size:22px">›</span></div>`:''}
