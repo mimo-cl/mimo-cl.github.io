@@ -980,12 +980,12 @@ function editSvc(id,rb){
   pintarEd();openSheet();
 }
 function pintarEd(){
-  const lista=(k,t,ej)=>`<label>${t}</label>${ed[k].map((v,i)=>`<div class="row" style="margin-bottom:6px"><input style="flex:2" value="${esc(v.n)}" placeholder="${ej}" oninput="ed.${k}[${i}].n=this.value"><input style="flex:1" type="number" value="${+v.min||0}" title="min" oninput="ed.${k}[${i}].min=+this.value||0"><input style="flex:1.2" type="number" value="${+v.precio||0}" title="$" oninput="ed.${k}[${i}].precio=+this.value||0"><button class="ghost sm" onclick="ed.${k}.splice(${i},1);pintarEd()">✕</button></div>`).join('')}<button class="ghost sm" onclick="ed.${k}.push({n:'',min:0,precio:0});pintarEd()">+ Agregar</button>`;
+  const lista=(k,t,ej)=>`<label>${t}</label>${ed[k].length?`<div class="row muted" style="font-size:11px;font-weight:700;margin-bottom:2px"><span style="flex:2">Nombre</span><span style="flex:1">Minutos extra</span><span style="flex:1.2">Precio extra $</span><span style="width:34px"></span></div>`:''}${ed[k].map((v,i)=>`<div class="row" style="margin-bottom:6px"><input style="flex:2" value="${esc(v.n)}" placeholder="${ej}" oninput="ed.${k}[${i}].n=this.value"><input style="flex:1" type="number" inputmode="numeric" value="${+v.min||0}" placeholder="min" title="Minutos extra" oninput="ed.${k}[${i}].min=+this.value||0"><input style="flex:1.2" type="number" inputmode="numeric" value="${+v.precio||0}" placeholder="$" title="Precio extra" oninput="ed.${k}[${i}].precio=+this.value||0"><button class="ghost sm" onclick="ed.${k}.splice(${i},1);pintarEd()">✕</button></div>`).join('')}<button class="ghost sm" onclick="ed.${k}.push({n:'',min:0,precio:0});pintarEd()">+ Agregar</button>`;
   document.getElementById('sheetIn').innerHTML=`<div class="row between"><h3>${ed.id?'Editar servicio':'Nuevo servicio'}</h3><button class="ghost sm" onclick="closeSheet()">Cerrar</button></div>
   <label>Rubro</label><select onchange="ed.rubro=this.value">${Object.keys(RUBROS).map(r0=>`<option value="${r0}" ${ed.rubro===r0?'selected':''}>${RUBROS[r0].n}</option>`).join('')}</select>
   <label>Nombre</label><input value="${esc(ed.nombre)}" placeholder="Ej: Polygel, Balayage, Brow lift…" oninput="ed.nombre=this.value">
   <div class="row"><div style="flex:1"><label>Minutos</label><input type="number" value="${ed.min}" oninput="ed.min=+this.value||0"></div><div style="flex:1"><label>Precio</label><input type="number" value="${ed.precio}" oninput="ed.precio=+this.value||0"></div><div style="flex:1"><label>Retoque (días)</label><input type="number" value="${ed.retoque}" oninput="ed.retoque=+this.value||0"></div></div>
-  <p class="muted" style="margin:10px 0 0">En largos y extras escribe: nombre · minutos extra · precio extra.</p>
+  <p class="muted" style="margin:10px 0 0">En largos y extras escribe: nombre · minutos extra · precio extra. Ojo: el <b>retiro</b> o un diseño van en <b>Extras</b> (opcionales); en <b>Largos</b> siempre se elige uno.</p>
   ${lista('variantes','Largos o tamaños (opcional)','Ej: Pelo largo')}
   ${lista('extras','Extras (opcional, máx. 4 se muestran en tu enlace)','Ej: Retiro de esmalte')}
   <label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" style="width:auto" ${ed.activo?'checked':''} onchange="ed.activo=this.checked"> Mostrar este servicio a mis clientas</label>
@@ -995,6 +995,9 @@ function pintarEd(){
 function guardarSvc(){
   if(!ed.nombre.trim())return toast('Ponle nombre al servicio');
   ed.nombre=ed.nombre.trim();ed.variantes=ed.variantes.filter(v=>v.n.trim());ed.extras=ed.extras.filter(v=>v.n.trim());
+  if(ed.min<5||ed.min>720)return toast('Revisa los minutos del servicio: '+ed.min+' min no parece correcto');
+  const raro=[...ed.variantes,...ed.extras].find(v=>(+v.min||0)>240);
+  if(raro)return toast('"'+raro.n+'" suma '+dur(+raro.min)+'. ¿Pusiste el precio en minutos?');
   if(!st.negocio.rubros.includes(ed.rubro))st.negocio.rubros.push(ed.rubro);
   if(ed.id){const i=st.servicios.findIndex(x=>x.id===ed.id);st.servicios[i]=ed}else{ed.id=uid();st.servicios.push(ed)}
   save();closeSheet();render();toast('Servicio guardado')
