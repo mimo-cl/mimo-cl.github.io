@@ -687,7 +687,7 @@ async function qrCanvas(txt,size){
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function florC(c,x,y,r,col){c.save();c.translate(x,y);c.fillStyle=col;for(let k=0;k<5;k++){const a=k*2*Math.PI/5-Math.PI/2;c.beginPath();c.arc(Math.cos(a)*r*.55,Math.sin(a)*r*.55,r*.5,0,7);c.fill()}c.fillStyle='#fff';c.beginPath();c.arc(0,0,r*.24,0,7);c.fill();c.restore()}
 // Fondos para historias: 12 diseños que se van turnando para que no se repitan.
-const FONDOS=['Algodón','Lavanda','Durazno','Menta','Rosa bebé','Cielo','Crema dorada','Coral','Mármol','Jardín','Rayos','Cuadrillé','Esmaltes','Manicure francesa','Íconos de tu rubro','Marco de tu rubro','Destellos de tu rubro','Pinceladas'];
+const FONDOS=['Algodón','Lavanda','Durazno','Menta','Rosa bebé','Cielo','Crema dorada','Coral','Mármol','Jardín','Rayos','Cuadrillé','Esmaltes','Manicure francesa','Íconos de tu rubro','Marco de tu rubro','Destellos de tu rubro','Pinceladas','Lunares','Olas pastel','Arcoíris','Mosaico','Burbujas','Hojas','Estrellas','Atardecer','Corazones','Rayas pastel'];
 const MOTIVOS={unas:['💅','💖','✨','🌸','💎'],pestanas:['👁️','✨','🦋','💫','🖤'],pelo:['✂️','🎀','✨','💇‍♀️','🌸'],masajes:['🌿','🪷','🕯️','🍃','✨'],depilacion:['🌸','✨','🍯','🌷','💗'],facial:['🧖‍♀️','🫧','🌿','✨','🍃'],spa:['🛁','🫧','🕯️','🌿','🌸'],maquillaje:['💄','💋','✨','🌸','💖'],pies:['🦶','🌺','🐚','✨','🌸']};
 let FONDO=null,FRUBRO=null;
 function rubroFondo(){const r=FRUBRO||(st.negocio.rubros||[])[0]||'unas';return MOTIVOS[r]?r:'unas'}
@@ -742,6 +742,24 @@ function fondoRedes(c,W,H,hist){const f=FONDO==null?nDia()%FONDOS.length:((FONDO
   else if(f===17){lin(['#fff7f2','#fffdfb','#fbe9ef']);const cols=['rgba(242,140,177,.28)','rgba(201,139,240,.22)','rgba(255,190,140,.26)'];
     for(let i=0;i<7;i++){c.save();c.strokeStyle=cols[i%3];c.lineCap='round';c.lineWidth=60+rnd()*70;c.beginPath();const y0=rnd()*H;c.moveTo(-60,y0);c.bezierCurveTo(W*.3,y0+(rnd()-.5)*400,W*.7,y0+(rnd()-.5)*400,W+60,y0+(rnd()-.5)*300);c.stroke();c.restore()}
     glow(W/2,H/2,560,'rgba(255,255,255,.8)')}
+  else if(f===18){lin(['#ffe8f1','#fff6fa','#ffe1ec']);c.fillStyle='rgba(240,130,175,.16)';for(let r0=0,y=50;y<H+60;y+=150,r0++)for(let x=(r0%2?50:125);x<W+60;x+=150){c.beginPath();c.arc(x,y,34,0,7);c.fill()}glow(W/2,H/2,600,'rgba(255,255,255,.8)')}
+  else if(f===19){lin(['#eef6ff','#fdf7ff','#fff0f5']);const cols=['rgba(191,224,246,.75)','rgba(214,196,255,.6)','rgba(247,188,213,.7)'];
+    for(let k=0;k<3;k++){c.fillStyle=cols[k];c.beginPath();c.moveTo(0,H);for(let x=0;x<=W;x+=20)c.lineTo(x,H-240+k*70+Math.sin(x/140+k*1.7)*40);c.lineTo(W,H);c.closePath();c.fill();
+      c.beginPath();c.moveTo(0,0);for(let x=0;x<=W;x+=20)c.lineTo(x,150-k*45+Math.sin(x/160+k)*35);c.lineTo(W,0);c.closePath();c.fill()}}
+  else if(f===20){lin(['#fffaf3','#fff7fb','#f6f1ff']);const cols=['rgba(255,170,190,.35)','rgba(255,205,150,.35)','rgba(255,240,160,.35)','rgba(170,225,190,.35)','rgba(160,205,255,.35)','rgba(205,180,255,.35)'];
+    c.lineWidth=46;cols.forEach((col,k)=>{c.strokeStyle=col;c.beginPath();c.arc(W/2,H+40,W*.95-k*50,Math.PI,2*Math.PI);c.stroke()});glow(W/2,H*.35,520,'rgba(255,255,255,.8)')}
+  else if(f===21){lin(['#fdf1f6','#fffafc','#f3eefc']);const cols=['rgba(242,140,177,.14)','rgba(201,139,240,.12)','rgba(255,190,140,.14)','rgba(140,200,242,.12)'];
+    for(let y=0,r0=0;y<H+120;y+=120,r0++)for(let x=0,k=0;x<W+120;x+=120,k++){c.fillStyle=cols[(r0+k)%4];c.beginPath();c.moveTo(x,y);c.lineTo(x+120,y);c.lineTo((r0+k)%2?x+120:x,y+120);c.closePath();c.fill()}glow(W/2,H/2,600,'rgba(255,255,255,.82)')}
+  else if(f===22){lin(['#e9f6ff','#f7fbff','#fdf0f8']);for(let i=0;i<30;i++){const x=rnd()*W,y=rnd()*H,r=14+rnd()*80;c.strokeStyle=`rgba(${i%2?'120,180,230':'230,140,190'},.35)`;c.lineWidth=3;c.beginPath();c.arc(x,y,r,0,7);c.stroke();c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.arc(x-r*.35,y-r*.35,r*.18,0,7);c.fill()}}
+  else if(f===23){lin(['#eefaf2','#fbfffc','#fff3f7']);for(let i=0;i<18;i++){c.save();c.translate(rnd()*W,rnd()*H);c.rotate(rnd()*7);const k=.6+rnd()*.9;c.scale(k,k);c.fillStyle=i%3?'rgba(120,190,150,.22)':'rgba(240,150,180,.22)';
+      c.beginPath();c.moveTo(0,-70);c.quadraticCurveTo(50,0,0,70);c.quadraticCurveTo(-50,0,0,-70);c.fill();c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=3;c.beginPath();c.moveTo(0,-60);c.lineTo(0,60);c.stroke();c.restore()}glow(W/2,H/2,560,'rgba(255,255,255,.8)')}
+  else if(f===24){lin(['#efe8ff','#faf7ff','#ffeef6']);const star=(x,y,r,col)=>{c.fillStyle=col;c.beginPath();for(let k=0;k<10;k++){const a=k*Math.PI/5-Math.PI/2,rr0=k%2?r*.45:r;c.lineTo(x+Math.cos(a)*rr0,y+Math.sin(a)*rr0)}c.closePath();c.fill()};
+    for(let i=0;i<34;i++)star(rnd()*W,rnd()*H,10+rnd()*30,i%3?'rgba(170,140,235,.28)':'rgba(255,200,120,.45)');glow(W/2,H/2,560,'rgba(255,255,255,.75)')}
+  else if(f===25){lin(['#ffe2c9','#ffd9e6','#e6dcff']);glow(W/2,H*.62,520,'rgba(255,236,190,.9)');c.fillStyle='rgba(255,214,160,.55)';c.beginPath();c.arc(W/2,H*.62,230,0,7);c.fill();
+    c.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<5;i++){const y=H*.62+40+i*42;c.fillRect(W/2-300+i*30,y,600-i*60,14)}}
+  else if(f===26){lin(['#ffeaf2','#fff8fb','#ffe4ee']);const hz=(x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(x,y+r*.9);c.bezierCurveTo(x-r*1.6,y-r*.2,x-r*.6,y-r*1.3,x,y-r*.45);c.bezierCurveTo(x+r*.6,y-r*1.3,x+r*1.6,y-r*.2,x,y+r*.9);c.fill()};
+    for(let i=0;i<12;i++)hz(rnd()*W,rnd()*H,50+rnd()*90,i%2?'rgba(240,120,165,.14)':'rgba(255,170,200,.2)');glow(W/2,H/2,580,'rgba(255,255,255,.82)')}
+  else if(f===27){lin(['#fff','#fff','#fff']);const cols=['#ffd6e4','#ffe7d1','#fff4c9','#dcf3e2','#d9ecff','#e8ddff'];for(let x=0,k=0;x<W;x+=90,k++){c.fillStyle=cols[k%6];c.globalAlpha=.6;c.fillRect(x,0,90,H)}c.globalAlpha=1;glow(W/2,H/2,600,'rgba(255,255,255,.85)')}
   else{lin(['#ffeef5','#fff8fb','#fde6f0']);c.save();c.fillStyle='rgba(235,140,180,.10)';for(let x=0;x<W;x+=80)c.fillRect(x,0,40,H);for(let y=0;y<H;y+=80)c.fillRect(0,y,W,40);c.restore();
     glow(W/2,H/2,620,'rgba(255,255,255,.8)');florC(c,W-130,top,70,'rgba(247,188,213,.95)')}
   c.textAlign='center';c.shadowBlur=0;c.shadowColor='transparent';c.globalAlpha=1;
@@ -1261,7 +1279,7 @@ const TOUR_PUB=[
  {tab:'publicar',q:'#view .pubc button',t:'1. Toca Crear',p:'Se abre la vista previa de la historia antes de compartirla.'},
  {tab:'publicar',hoja:'prev',q:'#sheetIn .chips',t:'2. Historia o Publicación',p:'<b>Historia</b> es vertical (estados e historias). <b>Publicación</b> es cuadrada, para el muro de Instagram o Facebook.'},
  {tab:'publicar',hoja:'prev',q:'#sheetIn .pvbox',t:'3. Revisa la imagen',p:'Así se va a ver. Lleva tu nombre, la información y tu QR para reservar.'},
- {tab:'publicar',hoja:'prev',q:'btn:🎨',t:'Otro fondo',p:'Hay <b>18 fondos</b>, varios con motivos de lo que haces (uñas, pestañas, pelo…). Cada día se usa uno diferente, y con este botón lo cambias cuando quieras.'},
+ {tab:'publicar',hoja:'prev',q:'btn:🎨',t:'Otro fondo',p:'Hay <b>28 fondos</b>, varios con motivos de lo que haces (uñas, pestañas, pelo…). Cada día se usa uno diferente, y con este botón lo cambias cuando quieras.'},
  {tab:'publicar',hoja:'prev',q:'#sheetIn .pvtxt',t:'Texto para acompañar',p:'Se manda junto con la imagen, con tu enlace de reservas.'},
  {tab:'publicar',hoja:'prev',q:'btn:Compartir',t:'4. Compartir',p:'Elige Instagram, WhatsApp o Facebook. En Instagram agrega el sticker <b>Enlace</b> y pega (ya queda copiado).'},
  {tab:'publicar',hoja:'prev',q:'btn:↻ Otra',t:'Otra',p:'¿No te gusta? Cambia a otro servicio o diseño.'},
@@ -1278,13 +1296,13 @@ const TOUR_SVC=[
 const TOUR_LOGO=[
  {tab:'ajustes',q:'#aj-diseno',t:'Sube tu logo',p:'Aquí subes el logo de tu negocio. Aparece en tu app, en tus historias y en tu página de reservas.'},
  {tab:'publicar',hoja:'prev',q:'#sheetIn .pvbox',t:'Tu logo en las historias',p:'Las historias llevan tu logo arriba, con tu nombre. Si no tienes logo, sale el de Mimo.'},
- {tab:'publicar',hoja:'prev',q:'btn:🎨',t:'18 fondos',p:'Cada día se usa un fondo distinto, varios con motivos de tu rubro (esmaltes, uñas, íconos). Tócalo para ver los demás.'},
+ {tab:'publicar',hoja:'prev',q:'btn:🎨',t:'28 fondos',p:'Cada día se usa un fondo distinto, varios con motivos de tu rubro (esmaltes, uñas, íconos). Tócalo para ver los demás.'},
  {tab:'publicar',hoja:'prev',q:'#sheetIn .pvbox',t:'Franja para tu enlace',p:'Abajo de cada historia queda la franja <b>🔗 Toca aquí y reserva</b>. En Instagram pon el sticker <b>Enlace</b> encima.'},
  {tab:'reservar',q:'.rhero',t:'Tu página de reservas',p:'Tus clientas también ven tu logo cuando reservan su hora.'},
  {t:'¡Listo! 🎨',p:'Sube tu logo en Ajustes → Diseño si todavía no lo tienes.'}];
 const NOVEDADES=[
  ['📣','Historias automáticas con vista previa','Cada día te dejamos historias listas. Las ves antes de compartir, eliges Historia o Publicación, y van con su texto.',()=>abrirTour(TOUR_PUB)],
- ['🎨','Tu logo y 18 fondos','Tus historias llevan tu logo, cambian de fondo cada día (con diseños de tu rubro) y dejan una franja para el sticker de enlace.',()=>abrirTour(TOUR_LOGO)],
+ ['🎨','Tu logo y 28 fondos','Tus historias llevan tu logo, cambian de fondo cada día (con diseños de tu rubro) y dejan una franja para el sticker de enlace.',()=>abrirTour(TOUR_LOGO)],
  ['🧭','Guía nueva paso a paso','Te muestra cada parte de la app en la pantalla real.',()=>abrirTour()],
  ['💅','Servicios más claros','Las casillas dicen Minutos y Precio, y Mimo te avisa si algo no cuadra.',()=>abrirTour(TOUR_SVC)]];
 function verNovedades(){document.getElementById('sheetIn').innerHTML=`<div class="row between"><h3>✨ Novedades en Mimo</h3><button class="ghost sm" onclick="cerrarNov()">Cerrar</button></div>
