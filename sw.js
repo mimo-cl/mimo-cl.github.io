@@ -1,5 +1,5 @@
 // Mimo: guarda la app en el celular para que funcione sin internet.
-const VERSION = 'mimo-v27';
+const VERSION = 'mimo-v28';
 const ARCHIVOS = ['./', './index.html', './reserva.html', './r.html', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png', './privacidad.html'];
 
@@ -8,7 +8,7 @@ self.addEventListener('install', e => {
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k))))
+    .then(ks => Promise.all(ks.filter(k => k !== VERSION && k !== 'mimo-pub').map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
@@ -16,7 +16,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   // Páginas: primero internet (para recibir actualizaciones), si no hay, la copia guardada.
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(r => {
+    e.respondWith(fetch(req, {cache: 'no-cache'}).then(r => {
       const copia = r.clone(); caches.open(VERSION).then(c => c.put(req, copia)); return r;
     }).catch(() => caches.match(req, {ignoreSearch: true}).then(r => r || caches.match('./index.html'))));
     return;

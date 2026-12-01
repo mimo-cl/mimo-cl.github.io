@@ -800,7 +800,7 @@ function registrar(){const g=id=>(document.getElementById(id)||{}).value||'';con
   if(!N.nombre||N.nombre==='Mi salón')return toast('Escribe el nombre de tu negocio');if(!normTel(N.whatsapp))return toast('Revisa tu WhatsApp');
   N.registrado=true;save();render();verificar(true)}
 function empezar(){const N=st.negocio;if(!N.nombre||N.nombre==='Mi salón')return toast('Escribe el nombre de tu negocio');if(!normTel(N.whatsapp))return toast('Escribe tu WhatsApp');
-  N.bienvenida=false;N.registrado=true;save();go('agenda');verificar();if(!L.tour)setTimeout(abrirTour,300)}
+  N.bienvenida=false;N.registrado=true;save();go('agenda');verificar();L.nov=NOV_V;saveL();if(!L.tour)setTimeout(abrirTour,300)}
 let verificando=false;
 async function verificar(manual){
   if(verificando||!st.negocio.registrado)return;verificando=true;
@@ -1138,7 +1138,7 @@ const TOUR=[
  {tab:'agenda',q:'header .gear[aria-label="Menú"]',t:'Menú',p:'Aquí está todo, y la <b>Guía de uso</b> para ver esto otra vez.'},
  {t:'¡Listo! ✨',p:'Ya conoces Mimo. Empieza compartiendo tu enlace de reservas para que te lleguen clientas.'}
 ];
-let tourI=0,tourDir=1,tourHoja=null;
+let tourI=0,tourDir=1,tourHoja=null,TL=TOUR;
 function tq(q){const vis=e=>e&&e.getClientRects().length;
   if(q.startsWith('sec:')){const k=q.slice(4).toLowerCase();const h=[...document.querySelectorAll('#view .sec')].find(x=>x.textContent.trim().toLowerCase().startsWith(k));return h&&h.nextElementSibling}
   if(q.startsWith('btn:')){const k=q.slice(4);const raiz=tourHoja?document.getElementById('sheetIn'):document.getElementById('view');return[...raiz.querySelectorAll('button')].find(b=>vis(b)&&b.textContent.trim().startsWith(k))}
@@ -1150,19 +1150,19 @@ function tq(q){const vis=e=>e&&e.getClientRects().length;
 function rectDe(el){const rs=(Array.isArray(el)?el:[el]).map(e=>e.getBoundingClientRect()).filter(r=>r.width||r.height);if(!rs.length)return null;
   return{top:Math.min(...rs.map(r=>r.top)),bottom:Math.max(...rs.map(r=>r.bottom)),left:Math.min(...rs.map(r=>r.left)),right:Math.max(...rs.map(r=>r.right))}}
 function tourAbreHoja(h){if(tourHoja===h)return false;closeSheet();tourHoja=h;if(!h)return true;
-  if(h==='cita'){nuevaCita()}else if(h==='svc'){const sv=st.servicios.find(x=>x.variantes.length&&x.extras.length)||st.servicios.find(x=>x.extras.length)||st.servicios[0];if(sv)editSvc(sv.id);else editSvc('',st.negocio.rubros[0])}
+  if(h==='prev'){if(tab!=='publicar'){tab='publicar';render()}const it=pubHoy()[0]||['qr'];crearPub(it)}else if(h==='cita'){nuevaCita()}else if(h==='svc'){const sv=st.servicios.find(x=>x.variantes.length&&x.extras.length)||st.servicios.find(x=>x.extras.length)||st.servicios[0];if(sv)editSvc(sv.id);else editSvc('',st.negocio.rubros[0])}
   return true}
-function abrirTour(){tourI=0;tourDir=1;let g=document.getElementById('guia');if(!g){g=document.createElement('div');g.id='guia';document.body.appendChild(g);
+function abrirTour(lista){TL=Array.isArray(lista)?lista:TOUR;tourI=0;tourDir=1;let g=document.getElementById('guia');if(!g){g=document.createElement('div');g.id='guia';document.body.appendChild(g);
   let x0=null;g.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
   g.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)<50)return;if(dx<0)tourSig();else if(tourI>0)tourAnt()},{passive:true})}
   g.style.display='block';pintarTour()}
-function pintarTour(){const g=document.getElementById('guia');if(!g)return;const t=TOUR[tourI];
+function pintarTour(){const g=document.getElementById('guia');if(!g)return;const t=TL[tourI];
   const hojaCambio=tourAbreHoja(t.hoja||null);
   if(t.tab&&tab!==t.tab){tab=t.tab;render();window.scrollTo(0,0)}
   let el=t.q?tq(t.q):null;const r0=el&&rectDe(el);
-  if(t.q&&!r0){const n=tourI+tourDir;if(n>0&&n<TOUR.length-1){tourI=n;return pintarTour()}el=null}
-  const ult=tourI===TOUR.length-1;
-  g.innerHTML=`<div class="tour-hole${el?'':' sin'}"></div><div class="tour-tip"><div class="tt-top"><span>${tourI+1} de ${TOUR.length}</span>${ult?'':'<button onclick="cerrarTour()">Saltar guía</button>'}</div>
+  if(t.q&&!r0){const n=tourI+tourDir;if(n>0&&n<TL.length-1){tourI=n;return pintarTour()}el=null}
+  const ult=tourI===TL.length-1;
+  g.innerHTML=`<div class="tour-hole${el?'':' sin'}"></div><div class="tour-tip"><div class="tt-top"><span>${tourI+1} de ${TL.length}</span>${ult?'':'<button onclick="cerrarTour()">Saltar guía</button>'}</div>
    <h3>${t.t}</h3><p>${t.p}</p><div class="row">${tourI?'<button class="ghost" onclick="tourAnt()">‹ Atrás</button>':''}<button onclick="tourSig()">${ult?'¡Empezar! ✨':'Siguiente ›'}</button></div></div>`;
   if(el){const pri=Array.isArray(el)?el[0]:el;const fijo=pri.closest('nav')||pri.closest('header');
     if(!fijo){try{pri.scrollIntoView({block:'center',behavior:'instant'})}catch(e){pri.scrollIntoView()}}}
@@ -1175,9 +1175,39 @@ function posTour(el){const g=document.getElementById('guia');if(!g)return;const 
   const th=t.offsetHeight||200;let y;
   if(vh-bot>=th+20)y=bot+12;else if(top>=th+20)y=top-th-12;else y=Math.max(12,vh-th-90);
   t.style.cssText=`left:14px;right:14px;top:${y}px`}
-function tourSig(){if(tourI<TOUR.length-1){tourI++;tourDir=1;pintarTour()}else cerrarTour()}
+function tourSig(){if(tourI<TL.length-1){tourI++;tourDir=1;pintarTour()}else cerrarTour()}
 function tourAnt(){if(tourI>0){tourI--;tourDir=-1;pintarTour()}}
-function cerrarTour(){const g=document.getElementById('guia');if(g){g.style.display='none';g.innerHTML=''}tourAbreHoja(null);L.tour=1;saveL();if(tab!=='agenda')go('agenda');window.scrollTo(0,0)}
+function cerrarTour(){const g=document.getElementById('guia');if(g){g.style.display='none';g.innerHTML=''}tourAbreHoja(null);if(TL===TOUR)L.tour=1;L.nov=NOV_V;saveL();if(tab!=='agenda')go('agenda');window.scrollTo(0,0)}
+// ---------- Novedades: se muestran una vez después de cada actualización ----------
+const NOV_V='2026-12-01';
+const TOUR_PUB=[
+ {tab:'publicar',q:'#view .card.hello',t:'Historias listas cada día',p:'Cada día Mimo te arma historias con tus horas libres, servicios, diseños y ofertas, y te avisa a la hora que elijas. Tú solo las revisas y compartes.'},
+ {tab:'publicar',q:'#view .pubc button',t:'1. Toca Crear',p:'Se abre la vista previa de la historia antes de compartirla.'},
+ {tab:'publicar',hoja:'prev',q:'#sheetIn .chips',t:'2. Historia o Publicación',p:'<b>Historia</b> es vertical (estados e historias). <b>Publicación</b> es cuadrada, para el muro de Instagram o Facebook.'},
+ {tab:'publicar',hoja:'prev',q:'#sheetIn .pvbox',t:'3. Revisa la imagen',p:'Así se va a ver. Lleva tu nombre, la información y tu QR para reservar.'},
+ {tab:'publicar',hoja:'prev',q:'#sheetIn .pvtxt',t:'Texto para acompañar',p:'Se manda junto con la imagen, con tu enlace de reservas.'},
+ {tab:'publicar',hoja:'prev',q:'btn:Compartir',t:'4. Compartir',p:'Elige Instagram, WhatsApp o Facebook. En Instagram agrega el sticker <b>Enlace</b> y pega (ya queda copiado).'},
+ {tab:'publicar',hoja:'prev',q:'btn:↻ Otra',t:'Otra',p:'¿No te gusta? Cambia a otro servicio o diseño.'},
+ {tab:'publicar',hoja:'prev',q:'btn:✓',t:'La publiqué',p:'Márcala si la subiste por tu cuenta. Así sumas a tu racha 🔥.'},
+ {tab:'publicar',q:'sec:Qué quiero publicar',t:'Qué quiero publicar',p:'Elige qué tipos de historia quieres en tu plan. Se van turnando día a día.'},
+ {tab:'publicar',q:'sec:Recordatorio',t:'Aviso diario',p:'Elige la hora y los días: Mimo te avisa cuando tus historias están listas.'},
+ {t:'¡Listo! 📣',p:'Publica seguido y tus horas libres se llenan solas.'}];
+const TOUR_SVC=[
+ {tab:'servicios',q:'#view .row.between[onclick^="editSvc"]',t:'Tus servicios',p:'Toca un servicio para editarlo. Ahora cada casilla dice qué va en ella.'},
+ {tab:'servicios',hoja:'svc',q:'grp:Minutos',t:'Minutos y precio',p:'<b>Minutos</b>: cuánto dura. <b>Precio</b>: lo que cobras.'},
+ {tab:'servicios',hoja:'svc',q:'grp:Largos',t:'Largos o tamaños',p:'La clienta elige <b>siempre uno</b>. Solo para tamaños (Corto, Medio, Largo).'},
+ {tab:'servicios',hoja:'svc',q:'grp:Extras',t:'Extras',p:'Opcionales, como <b>Retiro · 15 · 3000</b>. Si pones el precio en los minutos, Mimo ahora te avisa antes de guardar.'},
+ {t:'¡Listo! 💅',p:'Revisa tus servicios para que tu agenda calcule bien los tiempos.'}];
+const NOVEDADES=[
+ ['📣','Historias con vista previa','Ves la historia antes de compartirla, eliges Historia o Publicación, y se comparte con su texto.',()=>abrirTour(TOUR_PUB)],
+ ['🧭','Guía nueva paso a paso','Te muestra cada parte de la app en la pantalla real.',()=>abrirTour()],
+ ['💅','Servicios más claros','Las casillas dicen Minutos y Precio, y Mimo te avisa si algo no cuadra.',()=>abrirTour(TOUR_SVC)]];
+function verNovedades(){document.getElementById('sheetIn').innerHTML=`<div class="row between"><h3>✨ Novedades en Mimo</h3><button class="ghost sm" onclick="cerrarNov()">Cerrar</button></div>
+  <p class="muted" style="margin:0 0 10px">Actualizamos tu app. Tus datos siguen igual. Toca <b>Ver cómo</b> y te llevamos directo.</p>
+  ${NOVEDADES.map((n,i)=>`<div class="card row" style="gap:12px;align-items:center;margin-bottom:8px"><span style="font-size:28px">${n[0]}</span><div style="flex:1;min-width:0"><b>${n[1]}</b><div class="muted" style="font-size:13px">${n[2]}</div></div><button class="sm" onclick="irNov(${i})">Ver cómo</button></div>`).join('')}
+  <button class="ghost" style="width:100%;margin-top:4px" onclick="cerrarNov()">Entendido</button>`;openSheet()}
+function cerrarNov(){L.nov=NOV_V;saveL();closeSheet()}
+function irNov(i){L.nov=NOV_V;saveL();closeSheet();setTimeout(NOVEDADES[i][3],250)}
 window.addEventListener('resize',()=>{const g=document.getElementById('guia');if(g&&g.style.display==='block')pintarTour()});
 
 // ---------- Menú lateral ----------
@@ -1196,6 +1226,7 @@ function abrirMenu(){const N=st.negocio,p=plan(),ios=/iPhone|iPad|iPod|Macintosh
   ${it('resp','Respaldo','Guarda o recupera tus datos',"irA('ajustes','aj-resp')")}
   <div class="dsec">Ayuda</div>
   ${it('guia','Guía de uso','Cómo funciona Mimo',"cerrarMenu();abrirTour()")}
+  ${it('pub','Novedades','Lo nuevo de esta actualización',"cerrarMenu();verNovedades()")}
   ${it('rec','Recomienda Mimo','Compártela con una colega',"cerrarMenu();recomendarMimo()")}
   <a class="dit" href="privacidad.html" target="_blank" rel="noopener">${dic('priv')}<span>Privacidad y seguridad</span><span class="ar">›</span></a>
   <p class="muted" style="text-align:center;font-size:12px;margin-top:18px">Mimo · versión ${VERSION_APP.replace('mimo-','')}</p>`;
@@ -1573,6 +1604,7 @@ if(location.hash==='#publicar'){try{history.replaceState(null,'',location.pathna
 guardarPubSW();if(pubCfg().on)registrarSyncPub();
 verificar();
 if(st.negocio.registrado&&!st.negocio.bienvenida&&!L.tour)setTimeout(abrirTour,600);
+else if(st.negocio.registrado&&!st.negocio.bienvenida&&L.nov!==NOV_V)setTimeout(()=>{if(!location.hash&&!document.getElementById('sheet').classList.contains('open'))verNovedades()},900);
 revisarRetornoPago();
 setTimeout(()=>{if(!L.respaldo||Date.now()-L.respaldo>864e5)respaldar()},8000);
 cargarFotos().then(()=>{if(tab==='catalogo'||tab==='agenda')render()});
