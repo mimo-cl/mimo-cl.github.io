@@ -11,9 +11,9 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{color-scheme:light;--bg:#f4f5f7;--s1:#ffffff;--s2:#eef0f3;--line:#e1e4e8;--t1:#191919;--t2:#666;--t3:#8b8f96;
- --c1:#257de0;--c2:#f47230;--c3:#00b894;--ok:#008a17;--warn:#b07800;--bad:#d03b3c;--acc:#191919;--grid:#e8eaee}
+ --c1:#257de0;--c2:#f47230;--c3:#00b894;--c4:#e0452a;--ok:#008a17;--warn:#b07800;--bad:#d03b3c;--acc:#191919;--grid:#e8eaee}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1114;--s1:#191919;--s2:#232529;--line:#2c2f34;--t1:#efefef;--t2:#9c9c9c;--t3:#7a7d83;
- --c1:#338ced;--c2:#e76624;--c3:#00a888;--ok:#0aac23;--warn:#d28e05;--bad:#eb6263;--acc:#efefef;--grid:#26292e}}
+ --c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#ff5a3c;--ok:#0aac23;--warn:#d28e05;--bad:#eb6263;--acc:#efefef;--grid:#26292e}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--t1);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 main{max-width:980px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 14px 60px}
@@ -147,7 +147,7 @@ details summary{cursor:pointer;color:var(--t2);font-size:13px;margin-top:6px}
   <!-- 6: visitas -->
   <div class="card">
     <div class="head"><h2>Visitas a la página de descarga</h2>
-      <div class="tabs" id="tVis"><button data-a="Mimo" class="on">Mimo</button><button data-a="Silla">Silla</button><button data-a="Contador">Contador</button></div></div>
+      <div class="tabs" id="tVis"><button data-a="Mimo" class="on">Mimo</button><button data-a="Silla">Silla</button><button data-a="Contador">Contador</button><button data-a="Yunque">YUNQUE</button></div></div>
     <p class="tiny" id="vUrl" style="margin:-4px 0 10px"></p>
     <div class="grid g4" style="margin-bottom:10px">
       <div class="kpi" style="background:var(--s2);border:0"><div class="l">Hoy</div><div class="v" id="vHoy">–</div></div>
@@ -172,7 +172,7 @@ details summary{cursor:pointer;color:var(--t2);font-size:13px;margin-top:6px}
 const API = 'https://script.google.com/macros/s/AKfycbzVAXe-wM8xVHy9DOyh-EbtR9cfySFpLNvnYqR4-ZqMQR1GYJzkrj-Sovw02bKuq2AH/exec';
 const APPS = ['Mimo', 'Silla', 'Contador'];
 const NOMBRE = { Mimo: 'Mimo', Silla: 'Silla', Contador: 'Contador de Bolsillo' };
-const COL = { Mimo: 'var(--c1)', Silla: 'var(--c2)', Contador: 'var(--c3)' };
+const COL = { Mimo: 'var(--c1)', Silla: 'var(--c2)', Contador: 'var(--c3)', Yunque: 'var(--c4)' };
 const $ = id => document.getElementById(id);
 const fmt = n => Number(n || 0).toLocaleString('es-CL');
 const clp = n => '$' + fmt(Math.round(n || 0));
@@ -281,7 +281,7 @@ function mostrar() {
     return `<div class="card" style="margin:0"><div class="app"><span class="dot" style="background:${COL[a]}"></span>${NOMBRE[a]}<span style="flex:1"></span><span style="font-size:22px;font-variant-numeric:tabular-nums">${fmt(x.total)}</span></div>
       <div class="rows"><span>Nuevos hoy</span><span>${x.hoy}</span><span>Esta semana</span><span>${x.semana}</span><span>Este mes</span><span>${x.mes}</span><span>Ingresos del mes</span><span>${clp(D.ingresos.porApp[a])}</span></div>
       <div class="estados"><div class="est"><b>${x.prueba}</b><small>⏳ En prueba</small></div><div class="est"><b style="color:var(--ok)">${x.pagando}</b><small>✓ Pagando</small></div><div class="est"><b style="color:var(--bad)">${x.vencido}</b><small>✕ Vencidos</small></div></div></div>`;
-  }).join('');
+  }).join('') + tarjetaYunque();
 
   graficoNuevos(); tablaSubs(); graficoIngresos(); reservas(); visitas();
 }
@@ -378,33 +378,49 @@ function reservas() {
     : '<div class="empty">Sin reservas por enlace en los últimos 30 días.</div>';
 }
 
+// YUNQUE (app de gym): cuenta descargas desde yunquefit.github.io. Se empezó a medir el 1 dic 2026.
+function yunque() {
+  const v = D.visitas || {}, p = (v.porApp || {}).Yunque, ev = v.eventos || {};
+  if (p) return { mes: p.mes || 0, apk: p.apk || 0, ios: p.ios || 0, abrieron: p.abrieron || 0, total: p.total };
+  return { mes: ev['yunque-descargar'] || 0, apk: ev['yunque-descargar·apk'] || 0, ios: ev['yunque-descargar·ios'] || 0, abrieron: ev['yunque-app·nuevo'] || 0, total: null };
+}
+function tarjetaYunque() {
+  const y = yunque();
+  return `<div class="card" style="margin:0"><div class="app"><span class="dot" style="background:${COL.Yunque}"></span>YUNQUE<span style="flex:1"></span><span style="font-size:22px;font-variant-numeric:tabular-nums">${fmt(y.apk)}</span></div>
+    <div class="tiny" style="margin:-2px 0 6px">descargas de la APK este mes</div>
+    <div class="rows"><span>Visitas a la página (mes)</span><span>${fmt(y.mes)}</span><span>Descargas APK (Android)</span><span>${fmt(y.apk)}</span><span>Abrieron en iPhone/web</span><span>${fmt(y.ios)}</span><span>Teléfonos que abrieron la app</span><span>${fmt(y.abrieron)}</span>${y.total != null ? `<span>Descargas totales</span><span>${fmt(y.total)}</span>` : ''}</div></div>`;
+}
+
 let appVis = 'Mimo';
-const WEB = { Mimo: 'mimo-cl.github.io/descargar', Silla: 'sillapp.github.io/descargar', Contador: 'página de descarga de Contador' };
+const WEB = { Mimo: 'mimo-cl.github.io/descargar', Silla: 'sillapp.github.io/descargar', Contador: 'página de descarga de Contador', Yunque: 'yunquefit.github.io' };
 // Visitas de una app. Si el servidor aún no separa por app, arma Silla con los totales del mes.
 function visApp(a) {
   const v = D.visitas || {};
   if (v.porApp && v.porApp[a]) return v.porApp[a];
   const ev = v.eventos || {};
+  if (a === 'Yunque') { const y = yunque(); return { hoy: null, semana: null, mes: y.mes, diario: {}, fuentes: {}, apk: y.apk, ios: y.ios, reg: y.abrieron, parcial: true }; }
   if (a === 'Mimo') return { hoy: v.hoy, semana: v.semana, mes: v.mes, diario: v.diario || {}, fuentes: v.fuentes || {}, chrome: ev['descargar·chrome'] || 0, instalar: ev['descargar·instalar'] || 0, instaladas: ev['descargar·instalada'] || 0 };
   return { hoy: null, semana: null, mes: ev['silla-descargar'] || 0, diario: {}, fuentes: {}, chrome: ev['silla-descargar·chrome'] || 0, instalar: ev['silla-descargar·instalar'] || 0, instaladas: ev['silla-descargar·instalada'] || 0, parcial: true };
 }
 function visitas() {
-  const v = visApp(appVis), reg = (D.apps[appVis] || {}).mes || 0;
+  const v = visApp(appVis), reg = v.reg != null ? v.reg : (D.apps[appVis] || {}).mes || 0;
   const n = x => x == null ? '–' : fmt(x);
   $('vUrl').textContent = WEB[appVis] + ' · 1 visita por teléfono al día';
   $('vHoy').textContent = n(v.hoy); $('vSem').textContent = n(v.semana); $('vMes').textContent = n(v.mes); $('vReg').textContent = fmt(reg);
-  const pasos = [['Visitaron la página', v.mes], ['Desde TikTok/Instagram la abrieron en Chrome', v.chrome], ['Descargaron la APK', v.apk], ['Usaron la versión web', v.instalar], ['Se registraron en la app', reg]];
+  const pasos = appVis === 'Yunque'
+    ? [['Visitaron la página', v.mes], ['Descargaron la APK (Android)', v.apk], ['Abrieron en iPhone/web', v.ios], ['Abrieron la app por primera vez', reg]]
+    : [['Visitaron la página', v.mes], ['Desde TikTok/Instagram la abrieron en Chrome', v.chrome], ['Descargaron la APK', v.apk], ['Usaron la versión web', v.instalar], ['Se registraron en la app', reg]];
   const max = Math.max(1, v.mes || 0, reg);
   $('embudo').innerHTML = pasos.map(([t, x]) => `<div class="bar-row" style="grid-template-columns:1fr 90px 44px"><span>${t}</span><span class="tr"><i style="width:${(x || 0) / max * 100}%;background:${COL[appVis]}"></i></span><span class="n">${fmt(x || 0)}</span></div>`).join('');
   const tk = (v.fuentes || {}).tiktok || 0;
   $('vNota').textContent = (v.mes && tk / v.mes > 0.5 ? 'La mayoría llega desde dentro de TikTok, donde no se puede instalar: tienen que abrirla en Chrome. ' : '') +
-    'Mucha gente usa la app directo sin instalarla, por eso "Se registraron" es la cifra que más importa.' + (v.parcial ? ' (Hoy/semana y el gráfico de Silla aparecen cuando se actualice el servidor.)' : '');
+    'Mucha gente usa la app directo sin instalarla, por eso "Se registraron" es la cifra que más importa.' + (v.parcial ? ' (Hoy/semana y el gráfico de ' + (appVis === 'Yunque' ? 'YUNQUE' : 'Silla') + ' aparecen cuando se actualice el servidor.)' : '');
   barras($('chVis'), dias(30).map(f => ({ k: f, label: fCorta(f), vals: { Visitas: (v.diario || {})[f] || 0 } })), ['Visitas'], [COL[appVis]], { h: 160, aria: 'Visitas por día, 30 días' });
   const fu = Object.entries(v.fuentes || {}).sort((a, b) => b[1] - a[1]), mx = Math.max(1, ...fu.map(x => x[1]));
   const nom = { tiktok: 'TikTok', instagram: 'Instagram', ig: 'Instagram', facebook: 'Facebook', fb: 'Facebook', whatsapp: 'WhatsApp', google: 'Google', directo: 'Directo / sin origen' };
   $('fuentes').innerHTML = fu.length ? fu.map(([k, c]) => `<div class="bar-row"><span>${esc(nom[k] || k)}</span><span class="tr"><i style="width:${c / mx * 100}%;background:${COL[appVis]}"></i></span><span class="n">${c}</span></div>`).join('')
-    : '<div class="empty">' + (v.parcial ? 'El detalle por origen de Silla aparece cuando se actualice el servidor.' : 'Aún no hay visitas registradas este mes.') + '</div>';
-  $('vTip').innerHTML = 'Para medir TikTok, usa este enlace en tu bio y videos: <b>' + WEB[appVis] + '?f=tiktok</b>';
+    : '<div class="empty">' + (v.parcial ? 'El detalle por origen de ' + (appVis === 'Yunque' ? 'YUNQUE' : 'Silla') + ' aparece cuando se actualice el servidor.' : 'Aún no hay visitas registradas este mes.') + '</div>';
+  $('vTip').innerHTML = 'Para medir TikTok, usa este enlace en tu bio y videos: <b>' + WEB[appVis] + (appVis === 'Yunque' ? '/' : '') + '?f=tiktok</b>';
 }
 $('tVis').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; appVis = b.dataset.a; $('tVis').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); visitas(); });
 
