@@ -113,7 +113,7 @@ nav svg{width:22px;height:22px}
 .sparkle{color:var(--plum2)}
 .divider{display:flex;align-items:center;gap:10px;color:var(--plum2);margin:16px 6px 10px;font-size:12px}
 .divider::before,.divider::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--plum2),transparent)}
-.hero{text-align:center;padding:18px 0 10px;position:relative}.hero .lg{width:92px;height:92px;margin:0 auto 12px;border-radius:30px;overflow:hidden;box-shadow:var(--sh);border:3px solid #fff}.hero .lg svg{width:100%;height:100%;display:block}
+.hero{text-align:center;padding:18px 0 10px;position:relative}.hero .lg{width:92px;height:92px;margin:0 auto 12px;border-radius:30px;overflow:hidden;box-shadow:var(--sh);border:3px solid #fff}.hero .lg svg,.hero .lg img{width:100%;height:100%;display:block;object-fit:cover}
 .svc{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px dashed var(--line);cursor:pointer;grid-template-columns:none}
 .foot{text-align:center;margin-top:18px;font-size:12px;color:var(--muted)}
 body{padding-bottom:30px}
@@ -204,14 +204,14 @@ const codigo=new URLSearchParams(location.search).get('b')||'';
 let P=null,ocupado=[],ahora=null,cargado=Date.now(),r={paso:0},enviando=false,error='';
 let datos=(()=>{try{return JSON.parse(localStorage.getItem('mimo_cliente'))||{}}catch(e){return{}}})();
 async function api(q){const res=await fetch(API+'?'+new URLSearchParams(Object.assign({},q,{_:Date.now()})),{cache:'no-store'});return res.json()}
-function pantalla(t,p,wa){V(`<div class="hero">${P?`<div class="lg">${logoSVG(...(TEMAS[P.tema]||TEMAS.algodon).lg)}</div>`:''}<h2>${esc(t)}</h2><p class="muted">${esc(p)}</p></div>${wa&&P&&P.w?`<a class="btn" style="width:100%" href="https://wa.me/${esc(P.w)}" target="_blank" rel="noopener">Escribir por WhatsApp</a>`:'<button style="width:100%" onclick="cargar()">Reintentar</button>'}`)}
+function pantalla(t,p,wa){V(`<div class="hero">${P?`<div class="lg">${lgHTML(TEMAS[P.tema]||TEMAS.algodon)}</div>`:''}<h2>${esc(t)}</h2><p class="muted">${esc(p)}</p></div>${wa&&P&&P.w?`<a class="btn" style="width:100%" href="https://wa.me/${esc(P.w)}" target="_blank" rel="noopener">Escribir por WhatsApp</a>`:'<button style="width:100%" onclick="cargar()">Reintentar</button>'}`)}
 async function cargar(){
   if(!codigo){pantalla('Enlace incompleto','Pídele de nuevo el enlace de reservas a tu salón.');return}
   V('<div class="hero"><p class="muted">Cargando…</p></div>');
   try{const j=await api({accion:'publico',b:codigo});
     if(!j.ok){pantalla('No encontramos este salón','Revisa el enlace o pídele uno nuevo.');return}
     P=j.perfil||{};MAXD=+P.dd||90;ocupado=j.ocupado||[];ahora=j.ahora;cargado=Date.now();
-    api({accion:'catalogo',b:codigo}).then(c=>{if(c&&c.ok&&Array.isArray(c.fotos)){FOTOS=c.fotos.filter(f=>/^data:image\/(webp|jpeg|png);base64,/.test(f.i||''));if(FOTOS.length)render()}}).catch(()=>{});
+    api({accion:'catalogo',b:codigo}).then(c=>{if(c&&c.ok&&Array.isArray(c.fotos)){const ok=c.fotos.filter(f=>/^data:image\/(webp|jpeg|png);base64,/.test(f.i||''));const lg=ok.find(f=>f.n==='__logo');LOGO=lg?lg.i:'';FOTOS=ok.filter(f=>f.n!=='__logo');if(FOTOS.length||LOGO)render()}}).catch(()=>{});
     tema();document.title='Reserva en '+(P.n||'tu salón');
     if(!j.activo){pantalla('Reservas en pausa','Por ahora no se puede reservar en línea. Escríbele directo al salón.',true);return}
     render();
@@ -219,7 +219,8 @@ async function cargar(){
 }
 function tema(){const t=TEMAS[P.tema]||TEMAS.algodon;Object.entries(t.v).forEach(([k,v])=>document.documentElement.style.setProperty('--'+k,v));document.querySelector('meta[name=theme-color]').content=t.v.bg;return t}
 const X=()=>P.x||[];
-let FOTOS=[];
+let FOTOS=[],LOGO='';
+const lgHTML=t=>LOGO?`<img src="${LOGO}" alt="">`:logoSVG(...t.lg);
 const fotoDe=(sn,dn)=>FOTOS.find(f=>f.s===sn&&f.n===dn);
 function irFoto(k){const f=FOTOS[k];const i=X().findIndex(s=>s.n===f.s);if(i<0)return;const g=(X()[i].g||[]).findIndex(x=>x[0]===f.n);r={paso:1,i,v:0,x:[],g,f:'',h:null};render();scrollTo(0,0)}
 function verFoto(k){const f=FOTOS[k];const d=document.createElement('div');d.className='lb';d.onclick=()=>d.remove();d.innerHTML=`<img src="${f.i}" alt=""><b>${esc(f.n)}</b><small>${esc(f.s)}</small>`;document.body.appendChild(d)}
@@ -249,7 +250,7 @@ function render(){
   const back=`<button class="ghost sm" onclick="r.paso--;error='';render()">‹ Atrás</button>`;
   if(r.paso===0){
     const rubs=[...new Set(X().map(s=>s.r))];
-    V(`<div class="hero"><span class="deco" style="left:0;top:6px">${flor(t.v.acc,48,.55)}</span><span class="deco" style="right:0;top:34px">${flor(t.v.plum2,64,.7)}</span><div class="lg">${logoSVG(...t.lg)}</div><h1 style="font-family:'Dancing Script',cursive;font-size:40px;color:var(--plum);line-height:1.05">${esc(P.n||'Tu salón')}</h1><p class="muted">Reserva tu hora en 1 minuto ✿</p></div>${pasos}
+    V(`<div class="hero"><span class="deco" style="left:0;top:6px">${flor(t.v.acc,48,.55)}</span><span class="deco" style="right:0;top:34px">${flor(t.v.plum2,64,.7)}</span><div class="lg">${lgHTML(t)}</div><h1 style="font-family:'Dancing Script',cursive;font-size:40px;color:var(--plum);line-height:1.05">${esc(P.n||'Tu salón')}</h1><p class="muted">Reserva tu hora en 1 minuto ✿</p></div>${pasos}
     ${FOTOS.length?`<div class="card" style="padding:12px 0 12px 14px"><b style="display:block;margin-bottom:8px">✨ Nuestros trabajos</b><div class="gal">${FOTOS.map((f,k)=>`<button onclick="irFoto(${k})"><img src="${f.i}" alt="" loading="lazy"><span>${esc(f.n)}</span></button>`).join('')}</div><p class="muted" style="font-size:12px;margin:6px 14px 0 0">Toca un diseño para reservarlo.</p></div>`:''}
     ${rubs.map(rb=>`<div class="card"><div class="row" style="margin-bottom:4px"><span class="dot" style="background:${(RUB[rb]||['',t.v.plum])[1]}"></span><b>${(RUB[rb]||[rb])[0]}</b></div>
      ${X().map((s,i)=>s.r!==rb?'':`<div class="svc" onclick="r={paso:${(s.v||[]).length||(s.e||[]).length||(s.g||[]).length?1:2},i:${i},v:0,x:[],g:-1,f:'',h:null};render()"><span>${esc(s.n)}<br><span class="muted">${dur(s.m)}${(s.v||[]).length?' o más, según largo':''}</span></span><b style="white-space:nowrap">desde ${clp(s.p)}</b></div>`).join('')}</div>`).join('')}
@@ -283,7 +284,7 @@ function render(){
   const ini=new Date(r.f+'T00:00');ini.setMinutes(r.h);const fin=new Date(ini.getTime()+c.m*60000),p2=n=>String(n).padStart(2,'0');
   const g=d=>d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+'T'+p2(d.getHours())+p2(d.getMinutes())+'00';
   const cal='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(s.n+' en '+(P.n||'el salón'))+'&dates='+g(ini)+'/'+g(fin)+'&ctz=America/Santiago';
-  V(`<div class="hero"><span class="deco" style="right:0;top:10px">${flor(t.v.plum2,60,.7)}</span><div class="lg">${logoSVG(...t.lg)}</div><h1 style="font-family:'Dancing Script',cursive;font-size:38px;color:var(--plum)">¡Hora reservada!</h1><p class="muted">Te esperamos en ${esc(P.n||'el salón')} ✿</p></div>
+  V(`<div class="hero"><span class="deco" style="right:0;top:10px">${flor(t.v.plum2,60,.7)}</span><div class="lg">${lgHTML(t)}</div><h1 style="font-family:'Dancing Script',cursive;font-size:38px;color:var(--plum)">¡Hora reservada!</h1><p class="muted">Te esperamos en ${esc(P.n||'el salón')} ✿</p></div>
   <div class="card"><b>${esc(c.lab)}</b><div class="muted" style="margin-top:4px">${fl(r.f)} · ${hm(r.h)} a ${hm(r.h+c.m)}</div><div style="margin-top:6px;font-weight:700;color:var(--plum)">${clp(c.p)}</div></div>
   <a class="btn" style="width:100%" href="${esc(cal)}" target="_blank" rel="noopener">Agregar a mi calendario</a>
   ${P.w?`<a class="btn ghost" style="width:100%;margin-top:8px" href="https://wa.me/${esc(P.w)}?text=${encodeURIComponent('Hola, reservé para el '+fl(r.f)+' a las '+hm(r.h)+'. ')}" target="_blank" rel="noopener">¿Necesitas cambiarla? Escríbenos</a>`:''}
