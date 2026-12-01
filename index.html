@@ -265,6 +265,9 @@ nav .orb svg{width:24px;height:24px}nav button.fab.on .orb{transform:translateY(
 .pubc i,.pubmas i,.pubban i{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:21px;background:radial-gradient(circle at 30% 25%,#fff,transparent 60%),color-mix(in srgb,var(--c,var(--plum)) 18%,#fff);border:1.5px solid #fff;box-shadow:0 6px 12px -6px var(--c,var(--plum))}
 .pubc b{font-size:15px}.pubc .muted{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pubc.ok{opacity:.7}
 .pubbar{height:8px;border-radius:99px;background:rgba(255,255,255,.7);margin:10px 0 2px;overflow:hidden}.pubbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--plum),var(--acc));transition:width .4s}
+.pvbox{display:grid;place-items:center;margin:0 auto 10px;width:min(100%,300px);aspect-ratio:4/5;border-radius:18px;background:var(--soft);overflow:hidden}
+.pvbox.h{aspect-ratio:9/16;width:min(100%,240px)}.pvbox img{width:100%;height:100%;object-fit:cover;display:block}
+.pvtxt{background:color-mix(in srgb,var(--card) 80%,transparent);border:1px dashed var(--line);border-radius:14px;padding:8px 12px;margin-bottom:10px;font-size:13.5px}.pvtxt small{color:var(--muted);font-weight:700}.pvtxt p{margin:4px 0 0}
 .pubmas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pubmas button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:14px;border-radius:20px;color:var(--ink)!important;background:color-mix(in srgb,var(--card) 90%,transparent)!important;border:1px solid color-mix(in srgb,var(--plum2) 35%,transparent);box-shadow:0 8px 18px -14px var(--plum)!important}
 .pubmas b{font-size:14.5px}.pubmas small{font-size:12px;color:var(--muted);font-weight:500;line-height:1.3}
@@ -1119,8 +1122,9 @@ const TOUR=[
  {tab:'servicios',hoja:'svc',q:'grp:Largos',t:'Largos o tamaños',p:'La clienta elige <b>siempre uno</b> (Corto, Medio, Largo). Úsalo solo para tamaños. Cada fila: nombre · <b>minutos</b> extra · <b>precio</b> extra.'},
  {tab:'servicios',hoja:'svc',q:'grp:Extras',t:'Extras',p:'Opcionales: se suman solo si la clienta los pide. Ej correcto: <b>Retiro · 15 · 3000</b>. ⚠️ No pongas el precio en minutos: 3000 minutos son 50 horas.'},
  {tab:'servicios',hoja:'svc',q:'btn:Guardar',t:'Guardar',p:'Guarda los cambios. Si algo no cuadra, Mimo te avisa antes de guardar.'},
- {tab:'publicar',q:'#view .card.hello',t:'Plan de publicaciones',p:'Cada día te dejamos historias listas. Toca <b>Crear</b> para compartirla y <b>Texto</b> para copiar lo que va escrito.'},
+ {tab:'publicar',q:'#view .card.hello',t:'Plan de publicaciones',p:'Cada día te dejamos historias listas. Toca <b>Crear</b>: ves la imagen, eliges <b>Historia</b> o <b>Publicación</b> y la compartes con su texto. <b>Texto</b> copia solo lo escrito.'},
  {tab:'publicar',q:'.pubmas',t:'Más ideas',p:'Crea otra historia cuando quieras: horas libres, un servicio, un diseño, tu oferta o tu QR.'},
+ {tab:'publicar',q:'sec:Qué quiero publicar',t:'Qué quiero publicar',p:'Marca qué tipos de historia quieres en tu plan diario. Se van turnando.'},
  {tab:'publicar',q:'sec:Tu oferta',t:'Tu oferta',p:'Si la escribes, aparece en tus historias. Vacía no sale.'},
  {tab:'publicar',q:'sec:Recordatorio',t:'Recordatorio',p:'A qué hora y qué días te avisamos que publiques.'},
  {tab:'ajustes',q:'#gearBtn',t:'Ajustes',p:'Todo lo de tu negocio y tu cuenta.'},
@@ -1316,7 +1320,8 @@ const PUB_TIPOS={
  diseno:{t:'Diseño del catálogo',d:'Una foto de tu trabajo para antojar',ic:'📸',c:'#2f86c9'},
  oferta:{t:'Oferta',d:'Tu promoción del momento',ic:'🏷️',c:'#e0892a'},
  qr:{t:'Reserva aquí',d:'Tu QR y link para reservar',ic:'✨',c:'#249a68'}};
-function pubCfg(){const p=st.negocio.pub||{};return{on:p.on!==false,horas:p.horas||['10:00'],dias:p.dias||[1,2,3,4,5,6,0],oferta:p.oferta||{t:'',d:''},hecho:p.hecho||{},pro:!!p.pro}}
+function pubCfg(){const p=st.negocio.pub||{};return{on:p.on!==false,horas:p.horas||['10:00'],dias:p.dias||[1,2,3,4,5,6,0],oferta:p.oferta||{t:'',d:''},hecho:p.hecho||{},pro:!!p.pro,tipos:Array.isArray(p.tipos)&&p.tipos.length?p.tipos:Object.keys(PUB_TIPOS)}}
+function togPubTipo(k){const a=pubCfg().tipos.slice(),i=a.indexOf(k);if(i>=0){if(a.length===1)return toast('Deja al menos un tipo');a.splice(i,1)}else a.push(k);setPub('tipos',a)}
 function pubHoyDia(){return pubCfg().dias.includes(new Date().getDay())}
 function rachaPub(){const r=L.pubRacha;return r&&r.u&&r.u>=addDays(ymd(hoy()),-2)?r.n:0}
 function guardarPubSW(){try{if(!('caches' in window))return;const P=pubCfg(),h=ymd(hoy());caches.open('mimo-pub').then(c=>c.put('./__pub',new Response(JSON.stringify({on:P.on&&!!st.negocio.registrado,h:P.horas,d:P.dias,hecha:(P.hecho[h]||[]).length>=pubHoy().length?h:'',avisada:L.pubAvisada||''}),{headers:{'content-type':'application/json'}})))}catch(e){}}
@@ -1327,12 +1332,12 @@ function nDia(){const d=hoy();return Math.floor((d-new Date(d.getFullYear(),0,0)
 function fotosCat(){return st.catalogo.filter(d=>imgDe(d))}
 function svcsAct(){return st.servicios.filter(s=>s.activo&&st.negocio.rubros.includes(s.rubro))}
 function diaHorasPub(){const h=ymd(hoy()),ds=diasAbiertos(3);const ahora=new Date().getHours();for(const f of ds){if(f===h&&ahora>=17)continue;if(horasLibres(f).length)return f}return ds[0]}
-function pubHoy(){const P=pubCfg(),n=nDia(),out=[];
-  const dh=diaHorasPub();if(dh&&horasLibres(dh).length)out.push(['horas',dh]);
+function pubHoy(){const P=pubCfg(),n=nDia(),out=[],T=k=>P.tipos.includes(k);
+  const dh=diaHorasPub();if(T('horas')&&dh&&horasLibres(dh).length)out.push(['horas',dh]);
   const fs=fotosCat(),sv=svcsAct(),ofe=P.oferta.t.trim();
-  const rot=[];if(ofe)rot.push(['oferta']);if(fs.length)rot.push(['diseno',fs[n%fs.length].id]);if(sv.length)rot.push(['servicio',sv[n%sv.length].id]);
+  const rot=[];if(T('oferta')&&ofe)rot.push(['oferta']);if(T('diseno')&&fs.length)rot.push(['diseno',fs[n%fs.length].id]);if(T('servicio')&&sv.length)rot.push(['servicio',sv[n%sv.length].id]);
   if(rot.length){out.push(rot[n%rot.length]);if(rot.length>1)out.push(rot[(n+1)%rot.length])}
-  if(out.length<3)out.push(['qr']);return out.slice(0,3)}
+  if(out.length<3&&(T('qr')||!out.length))out.push(['qr']);return out.slice(0,3)}
 function pubHecho(k){return((pubCfg().hecho[ymd(hoy())])||[]).includes(k)}
 function marcarPub(k){const P=pubCfg(),h=ymd(hoy()),hc={};hc[h]=[...new Set([...(P.hecho[h]||[]),k])];
   const rc=L.pubRacha||{};if(rc.u!==h){L.pubRacha={u:h,n:rc.u&&rc.u>=addDays(h,-2)?(rc.n||0)+1:1};saveL()}
@@ -1353,6 +1358,8 @@ function vPublicar(){
    ${hoyL.map(card).join('')}</div>
   <div class="sec">Más ideas para hoy</div>
   <div class="pubmas">${Object.keys(PUB_TIPOS).map(k=>{const T=PUB_TIPOS[k];return`<button onclick="publicarTipo('${k}')"><i style="--c:${T.c}">${T.ic}</i><b>${T.t}</b><small>${T.d}</small></button>`}).join('')}</div>
+  <div class="sec">Qué quiero publicar</div>
+  <div class="card"><p class="muted" style="margin:0 0 8px">Marca lo que quieres en tu plan de cada día. Se van turnando.</p><div class="chips">${Object.keys(PUB_TIPOS).map(k=>`<button class="chip ${P.tipos.includes(k)?'on':''}" onclick="togPubTipo('${k}')">${PUB_TIPOS[k].ic} ${PUB_TIPOS[k].t}</button>`).join('')}</div></div>
   <div class="sec">Tu oferta</div>
   <div class="card"><label>Título de la oferta</label><input maxlength="40" placeholder="Ej: 20% en kapping los martes" value="${esc(P.oferta.t)}" onchange="setPub('oferta',{t:this.value.trim(),d:pubCfg().oferta.d})">
    <label>Detalle (opcional)</label><input maxlength="70" placeholder="Ej: Válido hasta el 30 de noviembre" value="${esc(P.oferta.d)}" onchange="setPub('oferta',{t:pubCfg().oferta.t,d:this.value.trim()})">
@@ -1371,17 +1378,40 @@ function publicarTipo(k){const n=nDia();let x;if(k==='horas')x=diaHorasPub();if(
   if(k==='diseno'){const a=fotosCat();if(!a.length){toast('Sube fotos al catálogo primero');return go('catalogo')}x=a[Math.floor(Math.random()*a.length)].id}
   if(k==='oferta'&&!pubCfg().oferta.t.trim()){toast('Escribe tu oferta abajo');setTimeout(()=>{const e=document.querySelector('input[maxlength="40"]');e&&e.focus()},300);return}
   crearPubTip([k,x])}
-function crearPubTip(it){consejoLink(()=>crearPub(it))}
-async function crearPub(it){const[k,x]=it;
-  if(k==='qr'){marcarPub('qr');return instaHistoria()}
-  if(k==='horas'){const ds=diasAbiertos(4);const i=ds.indexOf(x);hlSel=i<0?0:i}
-  toast('Preparando imagen…');let blob;
-  try{blob=k==='horas'?await imagenHoras():await imagenPub(k,x)}catch(e){toast('Necesitas internet para crear la imagen');return}
+function crearPubTip(it){crearPub(it)}
+// Vista previa antes de compartir (como en Silla): historia o publicación, texto, Otra, Guardar, Ya la publiqué.
+let PV={it:null,h:true,blob:null,url:'',n:0};
+function crearPub(it){PV.it=it;PV.n++;pintarPrev();openSheet()}
+function prevAlternativa(){const[k,x]=PV.it,a=k==='servicio'?svcsAct().map(s=>s.id):k==='diseno'?fotosCat().map(d=>d.id):[];return a.length>1?a[(a.indexOf(x)+1)%a.length]:null}
+function pintarPrev(){const it=PV.it,T=PUB_TIPOS[it[0]],ok=pubHecho(it[0]);
+  document.getElementById('sheetIn').innerHTML=`<div class="row between"><h3>${T.ic} ${T.t}</h3><button class="ghost sm" onclick="closeSheet()">Cerrar</button></div>
+  <div class="chips" style="justify-content:center;margin:4px 0 10px"><button class="chip ${PV.h?'on':''}" onclick="PV.h=true;PV.n++;pintarPrev()">Historia</button><button class="chip ${PV.h?'':'on'}" onclick="PV.h=false;PV.n++;pintarPrev()">Publicación</button></div>
+  <div class="pvbox ${PV.h?'h':''}"><div class="muted">Preparando…</div></div>
+  <div class="pvtxt"><small>Texto para acompañar</small><p>${esc(textoPub(it)).replace(/\n/g,'<br>')}</p></div>
+  <div class="row" style="gap:8px"><button style="flex:1.4" onclick="compartirPrev()">${sic('ig')} Compartir</button><a class="btn ghost" style="flex:1;text-align:center" href="https://wa.me/?text=${encodeURIComponent(textoPub(it))}" target="_blank" rel="noopener">${sic('wa')} WhatsApp</a></div>
+  <div class="row" style="gap:8px;margin-top:8px">${prevAlternativa()?'<button class="ghost sm" style="flex:1" onclick="otraPrev()">↻ Otra</button>':''}<button class="ghost sm" style="flex:1" onclick="guardarPrev()">Guardar</button><button class="ghost sm" style="flex:1.3" onclick="yaPublique()">${ok?'✓ Publicada':'✓ La publiqué'}</button></div>`;
+  const n0=PV.n;imagenPrev(it,PV.h).then(b=>{if(n0!==PV.n)return;const bx=document.querySelector('#sheetIn .pvbox');if(!bx)return;
+    if(!b){bx.innerHTML='<div class="muted">Necesitas internet para crear la imagen</div>';return}
+    if(PV.url)URL.revokeObjectURL(PV.url);PV.blob=b;PV.url=URL.createObjectURL(b);bx.innerHTML=`<img src="${PV.url}" alt="Vista previa">`}).catch(()=>{const bx=document.querySelector('#sheetIn .pvbox');if(bx&&n0===PV.n)bx.innerHTML='<div class="muted">Necesitas internet para crear la imagen</div>'});
+  PV.blob=null}
+async function imagenPrev(it,hist){const[k,x]=it;
+  if(k==='qr')return await imagenRedes(hist?'historia':'post');
+  let b;if(k==='horas'){const ds=diasAbiertos(4),i=ds.indexOf(x);hlSel=i<0?0:i;b=await imagenHoras()}else b=await imagenPub(k,x);
+  return hist?b:await aPost(b)}
+async function aPost(blob){const im=await cargarImg(URL.createObjectURL(blob)),W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  fondoRedes(c,W,H,false);const ih=H-90,iw=Math.round(ih*im.width/im.height),x=(W-iw)/2,y=45;
+  c.save();c.shadowColor='rgba(160,70,120,.35)';c.shadowBlur=50;c.shadowOffsetY=18;c.fillStyle='#fff';rr(c,x,y,iw,ih,40);c.fill();c.restore();
+  c.save();rr(c,x,y,iw,ih,40);c.clip();c.drawImage(im,x,y,iw,ih);c.restore();URL.revokeObjectURL(im.src);
+  return await new Promise(ok=>cv.toBlob(ok,'image/png'))}
+function otraPrev(){const a=prevAlternativa();if(!a)return;PV.it=[PV.it[0],a];PV.n++;pintarPrev()}
+function guardarPrev(){if(!PV.blob)return toast('Espera que termine la imagen');descargarBlob(PV.blob,'mimo-'+PV.it[0]+'.png');toast('Imagen guardada')}
+function yaPublique(){marcarPub(PV.it[0]);closeSheet();render();toast('¡Bien! Sigue tu racha 🔥')}
+function compartirPrev(){if(!PV.blob)return toast('Espera que termine la imagen');consejoLink(compartirPrevYa)}
+async function compartirPrevYa(){const b=PV.blob,it=PV.it;if(!b)return;const tx=textoPub(it);
   try{await navigator.clipboard.writeText(enlaceReserva())}catch(e){}
-  marcarPub(k);
-  const f=new File([blob],'mimo-'+k+'.png',{type:'image/png'}),tx='✨ Reserva tu hora en '+(st.negocio.nombre||'mi salón')+' 👉 '+enlaceReserva();
-  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});toast('Tip: en la historia agrega el sticker "Enlace" y pega');return}catch(e){if(e&&e.name==='AbortError')return}}
-  descargarBlob(blob,'mimo-'+k+'.png');toast('Imagen guardada: súbela a tu historia')}
+  const f=new File([b],'mimo-'+it[0]+'.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:tx});marcarPub(it[0]);toast('Tip: en la historia agrega el sticker "Enlace" y pega');return}catch(e){if(e&&e.name==='AbortError')return}}
+  descargarBlob(b,'mimo-'+it[0]+'.png');marcarPub(it[0]);toast('Imagen guardada: súbela a tu historia')}
 function textoPub(it){const[k,x]=it,n=st.negocio.nombre||'mi salón',LK='\n👉 Reserva aquí: '+enlaceReserva();
   if(k==='horas'){const hs=horasLibres(x);return`✨ Horas disponibles en ${n}\n📅 ${nomDia(x)}: ${hs.slice(0,10).map(hm).join(' · ')}${hs.length>10?' y más':''}`+LK}
   if(k==='servicio'){const s=svc(x)||{};return`💅 ${s.nombre} · desde ${clp(s.precio||0)}\nEn ${n} te dejamos preciosa.`+LK}
