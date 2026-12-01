@@ -268,6 +268,11 @@ nav .orb svg{width:24px;height:24px}nav button.fab.on .orb{transform:translateY(
 .pvbox{display:grid;place-items:center;margin:0 auto 10px;width:min(100%,300px);aspect-ratio:4/5;border-radius:18px;background:var(--soft);overflow:hidden}
 .pvbox.h{aspect-ratio:9/16;width:min(100%,240px)}.pvbox img{width:100%;height:100%;object-fit:cover;display:block}
 .pvtxt{background:color-mix(in srgb,var(--card) 80%,transparent);border:1px dashed var(--line);border-radius:14px;padding:8px 12px;margin-bottom:10px;font-size:13.5px}.pvtxt small{color:var(--muted);font-weight:700}.pvtxt p{margin:4px 0 0}
+.pubdia label{margin-top:10px}.pubdia select{width:100%}
+.rachab{border:1.5px solid var(--line);border-radius:14px;padding:11px 12px;font-weight:700;color:var(--plum);background:var(--card);text-align:center}
+.swp{width:62px;height:36px;border-radius:99px;padding:0;border:0;background:var(--line)!important;position:relative;flex:none;box-shadow:none!important;transition:background .2s}
+.swp i{position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:left .2s}
+.swp.on{background:var(--plum)!important}.swp.on i{left:30px}
 .pubmas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pubmas button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:14px;border-radius:20px;color:var(--ink)!important;background:color-mix(in srgb,var(--card) 90%,transparent)!important;border:1px solid color-mix(in srgb,var(--plum2) 35%,transparent);box-shadow:0 8px 18px -14px var(--plum)!important}
 .pubmas b{font-size:14.5px}.pubmas small{font-size:12px;color:var(--muted);font-weight:500;line-height:1.3}
@@ -620,7 +625,8 @@ function compartirHTML(){
   </div>
   <div class="rstats"><div><b>${prox.length}</b><span>próximas por enlace</span></div><div><b>${delMes.length}</b><span>reservas este mes</span></div><div><b>${clp(gen)}</b><span>generado este mes</span></div></div>
   ${horasLibresHTML()}
-  <div class="card pubban" onclick="go('publicar')"><i>📣</i><div style="flex:1"><b>Plan de publicaciones</b><div class="muted">Historias listas cada día: horas, servicios, diseños y ofertas</div></div><span style="color:var(--plum);font-size:22px">›</span></div>
+  <div class="sec">Publicación diaria</div>
+  ${pubDiariaHTML()}
   <div class="sec">Compartir en</div>
   <div class="sgrid">
    ${tile('wa',sic('wa'),'WhatsApp','https://wa.me/?text='+encodeURIComponent(msg+LK))}
@@ -1176,6 +1182,7 @@ const TOUR=[
  {tab:'reservar',q:'.rhero',t:'Tu página de reservas',p:'Este es tu enlace. Tócalo para copiarlo, <b>Compartir</b> para mandarlo y <b>Ver mi página</b> para verla como tu clienta.'},
  {tab:'reservar',q:'.rstats',t:'Tus números',p:'Reservas que te llegaron por el enlace y cuánto generaron este mes.'},
  {tab:'reservar',q:'.hlcard',t:'Horas libres para redes',p:'Tus cupos de los próximos días. Compártelos como historia de Instagram o por WhatsApp.'},
+ {tab:'reservar',q:'.pubdia',t:'Publicación diaria',p:'Actívala, elige a qué hora te avisamos, qué días y qué quieres publicar. <b>Ver la publicación de hoy</b> abre tu historia lista para compartir.'},
  {tab:'reservar',q:'.sgrid',t:'Compartir en',p:'Un toque para mandar tu enlace por WhatsApp, Instagram, Facebook o Telegram.'},
  {tab:'reservar',q:'sec:Código QR',t:'Código QR',p:'Imprímelo y ponlo en el espejo o la caja: lo escanean y reservan.'},
  {tab:'reservar',q:'sec:Cómo reservan',t:'Cómo reservan tus clientas',p:'Días y horario, almuerzo y con cuánta anticipación pueden reservar.'},
@@ -1473,10 +1480,22 @@ function vPublicar(){
   <div class="card"><div class="row between"><b>Recordarme publicar</b><button class="chip ${P.on?'on':''}" onclick="setPub('on',${!P.on})">${P.on?'Activado':'Apagado'}</button></div>
    ${P.on?`<label>¿A qué hora?</label><div class="chips">${['09:00','11:00','13:00','18:00','20:00'].map(h=>`<button class="chip ${P.horas.includes(h)?'on':''}" onclick="togPubHora('${h}')">${h}</button>`).join('')}</div>
    <label>¿Qué días publicas?</label><div class="dias7">${[1,2,3,4,5,6,0].map(d=>`<button class="${P.dias.includes(d)?'on':''}" onclick="togPubDia(${d})">${DIAS[d]}</button>`).join('')}</div>
-   <p class="muted" style="margin:6px 0 0">A esa hora te aparece el aviso en Mimo${('Notification' in window)&&Notification.permission==='granted'?' y una notificación en tu celular':''}.</p>${('Notification' in window)&&Notification.permission!=='granted'?`<button class="ghost sm" style="margin-top:8px" onclick="pedirNotif()">Activar notificaciones</button>`:''}`:''}</div>
-  <div class="card pro"><div class="row between" style="align-items:flex-start"><div><span class="tag" style="background:linear-gradient(135deg,#ffd76a,#f0a03a);color:#5a3a00">PRO · Muy pronto</span><h3 style="margin:8px 0 4px">🤖 Publicación automática</h3></div></div>
-   <p class="muted" style="margin:0 0 10px">Mimo publicará sola tus historias en tu Instagram de empresa, a las horas que elijas, sin que tengas que tocar nada.</p>
-   ${P.pro?'<p style="margin:0;font-weight:700;color:var(--plum)">✓ Te avisaremos apenas esté lista.</p>':`<button style="width:100%" onclick="setPub('pro',true);toast('¡Listo! Te avisaremos cuando esté disponible')">Quiero que me avisen</button>`}</div>`)}
+   <p class="muted" style="margin:6px 0 0">A esa hora te aparece el aviso en Mimo${('Notification' in window)&&Notification.permission==='granted'?' y una notificación en tu celular':''}.</p>${('Notification' in window)&&Notification.permission!=='granted'?`<button class="ghost sm" style="margin-top:8px" onclick="pedirNotif()">Activar notificaciones</button>`:''}`:''}</div>`)}
+// Tarjeta "Publicación diaria" (igual que en Silla): activar, hora, racha, días, qué publicar y ver la de hoy.
+function pubDiariaHTML(){const P=pubCfg(),h=P.horas[0]||'10:00',rc=rachaPub(),noti=('Notification' in window);
+  const horas=[];for(let m=7*60;m<=22*60;m+=30)horas.push(hm(m));if(!horas.includes(h))horas.push(h);horas.sort();
+  const fmt=x=>{const[H,M]=x.split(':').map(Number);return((H%12)||12)+':'+String(M).padStart(2,'0')+(H<12?' a.m.':' p.m.')};
+  return`<div class="card pubdia"><div class="row between" style="align-items:flex-start;gap:12px"><div><b style="font-size:18px">Publicación diaria</b><div class="muted">Mimo te prepara historias cada día y te avisa a la hora que elijas.</div></div>
+   <button class="swp ${P.on?'on':''}" role="switch" aria-checked="${P.on}" aria-label="Publicación diaria" onclick="setPub('on',${!P.on})"><i></i></button></div>
+   <div class="row" style="gap:10px;margin-top:6px"><div style="flex:1"><label>Avisarme a las</label><select onchange="setPub('horas',[this.value])" ${P.on?'':'disabled'}>${horas.map(x=>`<option value="${x}" ${x===h?'selected':''}>${fmt(x)}</option>`).join('')}</select></div>
+    <div style="flex:1"><label>Racha</label><div class="rachab">${rc?`🔥 ${rc} día${rc>1?'s':''}`:'Empieza hoy'}</div></div></div>
+   <label>Días que publico</label><div class="dias7">${[1,2,3,4,5,6,0].map(d=>`<button class="${P.dias.includes(d)?'on':''}" onclick="togPubDia(${d})">${DIAS[d]}</button>`).join('')}</div>
+   <label>Qué quiero publicar (se van turnando)</label><div class="chips">${Object.keys(PUB_TIPOS).map(k=>`<button class="chip ${P.tipos.includes(k)?'on':''}" onclick="togPubTipo('${k}')">${PUB_TIPOS[k].ic} ${PUB_TIPOS[k].t}</button>`).join('')}</div>
+   <p class="muted" style="margin:8px 0 0">${P.on?'A esa hora te aparece el aviso en Mimo'+(noti&&Notification.permission==='granted'?' y una notificación en tu celular.':'. Activa las notificaciones para recibir el aviso en el celular.'):'Está apagada: actívala para que Mimo te avise cada día.'}</p>
+   ${P.on&&noti&&Notification.permission!=='granted'?'<button class="ghost sm" style="margin-top:8px" onclick="pedirNotif()">Activar notificaciones</button>':''}
+   <button style="width:100%;margin-top:12px" onclick="verPubHoy()">📣 Ver la publicación de hoy</button>
+   <button class="ghost sm" style="width:100%;margin-top:6px" onclick="go('publicar')">Plan completo, oferta y más ideas ›</button></div>`}
+function verPubHoy(){const L0=pubHoy(),it=L0.find(i=>!pubHecho(i[0]))||L0[0]||['qr'];crearPub(it)}
 function togPubHora(h){const a=pubCfg().horas.slice();const i=a.indexOf(h);if(i>=0){if(a.length===1)return toast('Deja al menos una hora');a.splice(i,1)}else a.push(h);setPub('horas',a.sort())}
 function publicar(i){const it=(window._pubL||pubHoy())[i];if(it)crearPubTip(it)}
 function publicarTipo(k){const n=nDia();let x;if(k==='horas')x=diaHorasPub();if(k==='servicio'){const a=svcsAct();if(!a.length)return toast('Agrega servicios primero');x=a[(n+Math.floor(Math.random()*a.length))%a.length].id}
