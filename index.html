@@ -94,6 +94,17 @@ nav svg{width:22px;height:22px}
 .tour .tf{padding:16px 24px calc(26px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:18px}
 .tour .dots{display:flex;gap:7px}.tour .dots i{width:8px;height:8px;border-radius:99px;background:rgba(212,108,155,.25);transition:all .25s}.tour .dots i.on{width:24px;background:#d46c9b}
 .tour .tbtns{display:flex;gap:10px;width:100%;max-width:380px}.tour .tbtns button{flex:1;padding:15px;border-radius:999px;font-size:16px;font-weight:700}
+.tour.guia{inset:auto 0 0 0;background:none;justify-content:flex-end;pointer-events:none}
+.tour.guia:before{content:'';position:fixed;inset:0;background:rgba(40,20,40,.28);pointer-events:auto}
+.tour.guia .tcard{position:relative;pointer-events:auto;background:linear-gradient(170deg,#fff 0%,#fdf1f7 100%);border-radius:26px 26px 0 0;box-shadow:0 -12px 40px rgba(120,40,90,.25);padding:18px 20px 0;max-height:68vh;overflow:auto}
+.tour.guia h2{font-size:23px;margin:0 0 6px;text-align:left}
+.tour.guia p{font-size:15px;max-width:none;text-align:left}
+.tour.guia .skip{position:static;background:#f6e6ef;flex:none}
+.tour.guia .tpartes{margin-top:10px;display:flex;flex-direction:column;gap:7px}
+.tour.guia .tpartes div{background:#fff;border:1.5px solid #f5d9e6;border-radius:14px;padding:8px 12px;display:flex;flex-direction:column;gap:2px;font-size:14px;color:#6c5a72;line-height:1.35}
+.tour.guia .tpartes b{color:#a14d78;font-size:14px}
+.tour.guia .tip{max-width:none;margin-top:10px;text-align:left}
+.tour.guia .tf{position:sticky;bottom:0;background:linear-gradient(transparent,#fdf1f7 22%);padding:16px 0 calc(16px + env(safe-area-inset-bottom));gap:12px}
 .tag.ok{background:var(--okbg);color:var(--ok)}
 .cita{display:flex;gap:12px;position:relative;overflow:hidden}
 .cita .hora{width:54px;flex:none;font-weight:700;color:var(--plum)}
@@ -1074,27 +1085,68 @@ async function usarPin(){const p=(document.getElementById('recP').value||'').tri
  try{const j=await postAPI({accion:'recuperar',correo:rec.correo,pin:p,app:'Mimo'});if(j.ok){aplicarRespaldo(JSON.parse(j.datos),j.id);closeSheet();toast('¡Tu agenda volvió!');go('agenda')}else toast(j.error==='pin'?'Código incorrecto':'El código venció, pide otro')}catch(e){toast('No se pudo recuperar')}}
 
 // ---------- Guía de inicio ----------
+// Cada paso abre la pantalla real (tab) y explica para qué sirve cada parte.
 const TOUR=[
- ['<path d="M12 3l2.2 5.4L20 9l-4.4 3.8L17 19l-5-3-5 3 1.4-6.2L4 9l5.8-.6z"/>','Bienvenida a Mimo','Tu agenda de belleza en el bolsillo. En 1 minuto te mostramos cómo funciona.','Desliza o toca Siguiente 👉'],
- [null,'servicios','1. Arma tus servicios','En <b>Servicios</b> eliges lo que haces: uñas, pestañas, peluquería, masajes, depilación, faciales, spa y más, con su duración y precio. Crea los tuyos con el nombre que quieras.','💡 Lo que dura cada servicio bloquea esa hora en tu agenda.'],
- [null,'reservar','2. Comparte tu enlace','En <b>Reservar</b> está tu enlace y tu QR. Ponlo en Instagram, WhatsApp o Facebook y tus clientas eligen día y hora solas.','💡 El botón de Instagram te arma una historia lista.'],
- [null,'agenda','3. Todo llega a tu Agenda','Cada reserva aparece sola en tu <b>Agenda</b> y te avisamos por correo. También puedes agendar a mano con <b>+ Agendar hora</b>.','💡 Toca la fecha para ver cualquier día del mes.'],
- [null,'catalogo','4. Muestra tus diseños','Sube fotos de tus trabajos al <b>Catálogo</b>. Tus clientas las ven al reservar y eligen su diseño.','💡 Puedes subir muchas fotos de una vez.'],
- [null,'clientas','5. Cuida a tus clientas','En <b>Clientas</b> ves su historial y les avisas por WhatsApp cuando les toca el retoque.',''],
- ['<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8S10.5 3 8 4s0 4 4 4zm0 0s1.5-5 4-4 0 4-4 4z"/>','30 días gratis 💖','Pruébalo todo sin pagar. Después $4.990 al mes, o menos con los planes de 3, 6 o 12 meses. Tus datos se respaldan solos.','Puedes volver a ver esta guía en Ajustes.']
+ {tab:'agenda',t:'Bienvenida a Mimo ✨',d:'Te mostramos cada pantalla y para qué sirve cada parte. Mientras avanzas, Mimo te lleva directo a esa pantalla.',p:[]},
+ {tab:'agenda',t:'Agenda',d:'Tu día de trabajo.',p:[
+   ['‹ ›','Cambian de día. Toca la fecha para saltar a cualquier día.'],
+   ['Tarjeta de cada cita','Hora, clienta, servicio, duración y precio.'],
+   ['Recordar por WhatsApp','Le manda a la clienta el recordatorio listo.'],
+   ['✓ Confirmó · Atendida · No vino','Marcas cómo terminó la cita. Lo atendido suma a tu Caja.'],
+   ['Cancelar','Libera esa hora para otra clienta.'],
+   ['+ Agendar hora','Para anotar tú una cita a mano.']]},
+ {tab:'servicios',t:'Servicios',d:'Aquí defines lo que haces. <b>Revisa bien los números</b>: de esto depende tu agenda.',p:[
+   ['Minutos','Cuánto dura el servicio. Bloquea ese tiempo en tu agenda.'],
+   ['Precio','Lo que cobras, en pesos.'],
+   ['Retoque (días)','Cada cuántos días le avisamos a la clienta que vuelva. 0 = no avisar.'],
+   ['Largos o tamaños','La clienta elige <b>siempre uno</b> (ej: Corto, Medio, Largo). Úsalo solo para tamaños.'],
+   ['Extras','Opcionales, se marcan solo si la clienta los pide (ej: Retiro, Nail art).'],
+   ['Cada fila','Nombre · <b>minutos</b> extra · <b>precio</b> extra. Ej correcto: Retiro · 15 · 3000.']],
+   tip:'⚠️ No pongas el precio en la casilla de minutos: 3000 minutos son 50 horas y la agenda queda sin espacio.'},
+ {tab:'reservar',t:'Reservas en línea',d:'Tus clientas reservan solas, sin escribirte.',p:[
+   ['Tu enlace y QR','Compártelo en Instagram, WhatsApp o Facebook.'],
+   ['Así lo ve tu clienta','Vista previa de lo que ve al reservar.'],
+   ['Horas libres para compartir','Arma una historia con tus horas disponibles.'],
+   ['Botón de Instagram','Te deja la historia lista para subir.']]},
+ {tab:'catalogo',t:'Catálogo',d:'Fotos de tus trabajos.',p:[
+   ['Agregar fotos','Puedes subir varias de una vez.'],
+   ['Servicio','A qué servicio pertenece el diseño.'],
+   ['Minutos y precio extra','Lo que suma ese diseño. Déjalo en 0 si no suma nada.']]},
+ {tab:'clientas',t:'Clientas',d:'Tu lista de clientas.',p:[
+   ['Ficha','Toca una clienta para ver sus visitas y cuánto ha gastado.'],
+   ['Les toca retoque','Clientas a las que ya les toca volver. Avísales por WhatsApp con un toque.']]},
+ {tab:'caja',t:'Caja',d:'Cuánto ganaste.',p:[
+   ['Total','Suma lo que marcaste como <b>Atendida</b>.'],
+   ['No vino','No suma a la caja.']]},
+ {tab:'publicar',t:'Plan de publicaciones',d:'Cada día te dejamos historias listas.',p:[
+   ['Crear','Hace la imagen y la abre para compartir en Instagram o WhatsApp.'],
+   ['Texto','Copia el texto para acompañar la publicación.'],
+   ['Tu oferta','Si la llenas, aparece en tus historias.'],
+   ['Recordatorio','A qué hora y qué días te avisamos que publiques.']]},
+ {tab:'ajustes',t:'Ajustes',d:'Los datos de tu negocio.',p:[
+   ['Nombre y WhatsApp','Aparecen en tu enlace. Al WhatsApp te llegan las reservas.'],
+   ['Días que atiendes · Abre · Cierra','Solo se puede reservar dentro de este horario.'],
+   ['Hora de almuerzo','Nadie puede reservar en ese rato.'],
+   ['Correo','Te avisamos cada reserva y te mandamos tu respaldo.']]},
+ {tab:'agenda',t:'¡Listo! 💖',d:'30 días gratis para probar todo. Después $4.990 al mes, o menos con los planes de 3, 6 o 12 meses. Tus datos se respaldan solos.',p:[],tip:'Vuelve a ver esta guía cuando quieras en el menú → Guía de uso.'}
 ];
 let tourI=0,tourX=null;
-function abrirTour(){tourI=0;let el=document.getElementById('tour');if(!el){el=document.createElement('div');el.id='tour';el.className='tour';document.body.appendChild(el);
+function abrirTour(){tourI=0;let el=document.getElementById('tour');if(!el){el=document.createElement('div');el.id='tour';el.className='tour guia';document.body.appendChild(el);
   el.addEventListener('touchstart',e=>{tourX=e.touches[0].clientX},{passive:true});
   el.addEventListener('touchend',e=>{if(tourX==null)return;const dx=e.changedTouches[0].clientX-tourX;tourX=null;if(dx<-50)tourSig();else if(dx>50&&tourI>0){tourI--;pintarTour()}},{passive:true})}
   pintarTour()}
-function pintarTour(){const t=TOUR[tourI],ic=t[0]||(TABS.find(x=>x[0]===t[1])||[])[2],o=t[0]?0:1,tit=t[1+o],txt=t[2+o],tip=t[3+o],ult=tourI===TOUR.length-1;
- document.getElementById('tour').innerHTML=`${ult?'':'<button class="skip" onclick="cerrarTour()">Saltar</button>'}
- <div class="tb"><div class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ic}</svg></div><h2>${tit}</h2><p>${txt}</p>${tip?`<div class="tip">${tip}</div>`:''}</div>
+function pintarTour(){const t=TOUR[tourI],ult=tourI===TOUR.length-1;
+ if(tab!==t.tab){try{tab=t.tab;render();window.scrollTo(0,0)}catch(e){}}
+ document.getElementById('tour').innerHTML=`<div class="tcard">
+ <div class="row between" style="align-items:flex-start"><h2>${t.t}</h2>${ult?'':'<button class="skip" onclick="cerrarTour()">Salir</button>'}</div>
+ <p>${t.d}</p>
+ ${t.p.length?`<div class="tpartes">${t.p.map(([n,x])=>`<div><b>${n}</b><span>${x}</span></div>`).join('')}</div>`:''}
+ ${t.tip?`<div class="tip">${t.tip}</div>`:''}
  <div class="tf"><div class="dots">${TOUR.map((_,i)=>`<i class="${i===tourI?'on':''}"></i>`).join('')}</div>
- <div class="tbtns">${tourI>0?'<button class="ghost" onclick="tourI--;pintarTour()">Atrás</button>':''}<button class="btn" onclick="tourSig()">${ult?'¡Empezar! ✨':'Siguiente'}</button></div></div>`}
+ <div class="tbtns">${tourI>0?'<button class="ghost" onclick="tourI--;pintarTour()">Atrás</button>':''}<button class="btn" onclick="tourSig()">${ult?'¡Empezar! ✨':'Siguiente'}</button></div></div></div>`;
+ const tc=document.querySelector('#tour .tcard');if(tc)tc.scrollTop=0}
 function tourSig(){if(tourI<TOUR.length-1){tourI++;pintarTour()}else cerrarTour()}
-function cerrarTour(){const el=document.getElementById('tour');if(el)el.remove();L.tour=1;saveL()}
+function cerrarTour(){const el=document.getElementById('tour');if(el)el.remove();L.tour=1;saveL();if(tab!=='agenda')go('agenda')}
 
 // ---------- Menú lateral ----------
 const DIC={"rec": "<path d=\"M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z\"/>", "pub": "<path d=\"M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z\"/><path d=\"M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13\"/>", "svc": "<path d=\"M10 2h4v5h-4z\"/><rect x=\"6.5\" y=\"7\" width=\"11\" height=\"14.5\" rx=\"3.5\"/><path d=\"M9.5 11.5c1 .8 4 .8 5 0\"/>", "aj": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1\"/>", "plan": "<path d=\"M12 2 9.5 8.5 3 9l5 4.5L6.5 20 12 16.5 17.5 20 16 13.5 21 9l-6.5-.5z\"/>", "cont": "<rect x=\"5\" y=\"2.5\" width=\"14\" height=\"19\" rx=\"3\"/><path d=\"M8.5 6.5h7v3h-7z\"/><path d=\"M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 17h.01M12 17h.01M15.5 17h.01\"/>", "resp": "<path d=\"M7 18a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 7a4.5 4.5 0 0 1-.5 11z\"/><path d=\"M12 11v6M9.5 13.5 12 11l2.5 2.5\"/>", "guia": "<circle cx=\"12\" cy=\"12\" r=\"9.5\"/><path d=\"m15.5 8.5-2 5-5 2 2-5z\"/>", "priv": "<path d=\"M12 2.5 4.5 5.5v6c0 4.6 3.2 8.6 7.5 10 4.3-1.4 7.5-5.4 7.5-10v-6z\"/><path d=\"m9 12 2.2 2.2L15.5 10\"/>"},DIG={"rec": "#ffe3ec,#ffd0de,#d94c7c", "pub": "#fff0e0,#ffdcc0,#e0702a", "svc": "#ffe3ef,#ffcfe3,#d6488a", "aj": "#ece8ff,#ddd5ff,#7a62d6", "plan": "#fff1d9,#ffe2b8,#e0892a", "cont": "#ddf7ea,#c6efdb,#249a68", "resp": "#e0f2fd,#cbe7fb,#2f86c9", "guia": "#ffe6ea,#ffd3da,#de5b78", "priv": "#e6e9ff,#d4d9ff,#5864d4"};
