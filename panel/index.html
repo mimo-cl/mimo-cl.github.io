@@ -399,7 +399,7 @@ function tarjetaYunque() {
 }
 
 /* ---------- registrados: nombre, celular e ID (servidor registro.gs) ---------- */
-const REG_API = ''; // URL del servidor de registros (termina en /exec)
+const REG_API = 'https://script.google.com/macros/s/AKfycbx9iktJinKiVznLXsAX1bQbLb_jmKx1bqqcHwCd-5--KD66al2Je8n0oDs-Z7yaMiS1/exec'; // URL del servidor de registros (termina en /exec)
 let REG = null, regErr = '', regApp = '', regQ = '';
 async function cargarReg() {
   const c = guardada('panel_regclave');
@@ -425,11 +425,12 @@ function pintarReg() {
   $('rCuenta').textContent = REG.length + ' en total · ' + apps.filter(cuenta).map(a => (a === 'Yunque' ? 'YUNQUE' : a) + ' ' + cuenta(a)).join(' · ');
   const q = regQ.toLowerCase(), lista = REG.filter(r => (!regApp || r.app === regApp) && (!q || (r.nombre + ' ' + r.celular + ' ' + r.id).toLowerCase().includes(q)));
   const wa = c => 'https://wa.me/' + String(c).replace(/\D/g, '');
+  const cel = c => { const d = String(c).replace(/\D/g, ''); return /^569\d{8}$/.test(d) ? '+56 9 ' + d.slice(3, 7) + ' ' + d.slice(7) : c; };
   el.innerHTML = `<div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap"><input id="rQ" class="btn" placeholder="Buscar nombre, celular o ID" value="${esc(regQ)}" style="flex:1;min-width:150px;text-align:left">
     <select id="rApp" class="btn" style="padding:5px 8px"><option value="">Todas las apps</option>${apps.map(a => `<option value="${a}"${a === regApp ? ' selected' : ''}>${a === 'Yunque' ? 'YUNQUE' : a}</option>`).join('')}</select>
     <button class="btn" id="rCsv">Descargar</button></div>
     <div class="scroll"><table><thead><tr><th>Nombre</th><th>Celular</th><th>App</th><th>ID</th><th>Registro</th></tr></thead><tbody>${lista.map(r => `<tr><td><b>${esc(r.nombre)}</b></td>
-      <td style="white-space:nowrap"><a href="${wa(r.celular)}" target="_blank" rel="noopener" style="color:inherit">${esc(r.celular)}</a></td>
+      <td style="white-space:nowrap"><a href="${wa(r.celular)}" target="_blank" rel="noopener" style="color:inherit">${esc(cel(r.celular))}</a></td>
       <td><span class="app" style="font-weight:600"><span class="dot" style="background:${COL[r.app] || 'var(--t3)'}"></span>${r.app === 'Yunque' ? 'YUNQUE' : esc(r.app)}</span><div class="tiny">${esc(r.plat)}</div></td>
       <td class="tiny" style="font-family:monospace">${esc(r.id)}</td><td style="white-space:nowrap" class="tiny">${esc(r.alta)}</td></tr>`).join('')}</tbody></table></div>
     ${lista.length ? '' : '<div class="empty">Nadie coincide con la búsqueda.</div>'}
