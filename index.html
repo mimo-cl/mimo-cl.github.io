@@ -94,17 +94,16 @@ nav svg{width:22px;height:22px}
 .tour .tf{padding:16px 24px calc(26px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:18px}
 .tour .dots{display:flex;gap:7px}.tour .dots i{width:8px;height:8px;border-radius:99px;background:rgba(212,108,155,.25);transition:all .25s}.tour .dots i.on{width:24px;background:#d46c9b}
 .tour .tbtns{display:flex;gap:10px;width:100%;max-width:380px}.tour .tbtns button{flex:1;padding:15px;border-radius:999px;font-size:16px;font-weight:700}
-.tour.guia{inset:auto 0 0 0;background:none;justify-content:flex-end;pointer-events:none}
-.tour.guia:before{content:'';position:fixed;inset:0;background:rgba(40,20,40,.28);pointer-events:auto}
-.tour.guia .tcard{position:relative;pointer-events:auto;background:linear-gradient(170deg,#fff 0%,#fdf1f7 100%);border-radius:26px 26px 0 0;box-shadow:0 -12px 40px rgba(120,40,90,.25);padding:18px 20px 0;max-height:68vh;overflow:auto}
-.tour.guia h2{font-size:23px;margin:0 0 6px;text-align:left}
-.tour.guia p{font-size:15px;max-width:none;text-align:left}
-.tour.guia .skip{position:static;background:#f6e6ef;flex:none}
-.tour.guia .tpartes{margin-top:10px;display:flex;flex-direction:column;gap:7px}
-.tour.guia .tpartes div{background:#fff;border:1.5px solid #f5d9e6;border-radius:14px;padding:8px 12px;display:flex;flex-direction:column;gap:2px;font-size:14px;color:#6c5a72;line-height:1.35}
-.tour.guia .tpartes b{color:#a14d78;font-size:14px}
-.tour.guia .tip{max-width:none;margin-top:10px;text-align:left}
-.tour.guia .tf{position:sticky;bottom:0;background:linear-gradient(transparent,#fdf1f7 22%);padding:16px 0 calc(16px + env(safe-area-inset-bottom));gap:12px}
+.tour-hole{position:fixed;box-shadow:0 0 0 9999px rgba(40,18,40,.74);border:2.5px solid var(--plum,#d6488a);border-radius:16px;transition:all .3s ease;pointer-events:none;animation:tourPulso 1.6s ease-in-out infinite}
+.tour-hole.sin{border:0;animation:none}
+@keyframes tourPulso{50%{border-color:color-mix(in srgb,var(--plum,#d6488a) 35%,transparent);outline:6px solid color-mix(in srgb,var(--plum,#d6488a) 22%,transparent)}}
+#guia{position:fixed;inset:0;z-index:400}
+.tour-tip{position:fixed;background:var(--card,#fff);color:var(--ink,#4a3a4f);border:1.5px solid color-mix(in srgb,var(--plum,#d6488a) 45%,transparent);border-radius:20px;padding:12px 16px 14px;box-shadow:0 18px 50px rgba(60,20,50,.45);transition:top .3s ease;animation:tIn .3s ease;max-width:520px;margin:0 auto}
+.tt-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted,#8a7a8f);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.tt-top button{background:none!important;border:0;color:var(--muted,#8a7a8f)!important;font:inherit;padding:6px 0;text-decoration:underline;box-shadow:none!important}
+.tour-tip h3{margin:2px 0 4px;font-family:'Playfair Display',Georgia,serif;font-size:21px;color:var(--plum,#c2558a)}
+.tour-tip p{margin:0 0 12px;line-height:1.45;font-size:14.5px}.tour-tip p b{color:var(--plum,#c2558a)}
+.tour-tip .row button{flex:1}
 .tag.ok{background:var(--okbg);color:var(--ok)}
 .cita{display:flex;gap:12px;position:relative;overflow:hidden}
 .cita .hora{width:54px;flex:none;font-weight:700;color:var(--plum)}
@@ -1085,68 +1084,97 @@ async function usarPin(){const p=(document.getElementById('recP').value||'').tri
  try{const j=await postAPI({accion:'recuperar',correo:rec.correo,pin:p,app:'Mimo'});if(j.ok){aplicarRespaldo(JSON.parse(j.datos),j.id);closeSheet();toast('¡Tu agenda volvió!');go('agenda')}else toast(j.error==='pin'?'Código incorrecto':'El código venció, pide otro')}catch(e){toast('No se pudo recuperar')}}
 
 // ---------- Guía de inicio ----------
-// Cada paso abre la pantalla real (tab) y explica para qué sirve cada parte.
+// Guía paso a paso sobre la pantalla real: ilumina cada parte y explica qué hace.
+// q: selector CSS · 'sec:Texto' = bloque bajo un título .sec · 'btn:Texto' = botón con ese texto · 'grp:Texto' = campo del formulario (etiqueta + lo que sigue)
+// hoja: 'cita' o 'svc' abre ese formulario (solo para mostrar: nada se guarda)
 const TOUR=[
- {tab:'agenda',t:'Bienvenida a Mimo ✨',d:'Te mostramos cada pantalla y para qué sirve cada parte. Mientras avanzas, Mimo te lleva directo a esa pantalla.',p:[]},
- {tab:'agenda',t:'Agenda',d:'Tu día de trabajo.',p:[
-   ['‹ ›','Cambian de día. Toca la fecha para saltar a cualquier día.'],
-   ['Tarjeta de cada cita','Hora, clienta, servicio, duración y precio.'],
-   ['Recordar por WhatsApp','Le manda a la clienta el recordatorio listo.'],
-   ['✓ Confirmó · Atendida · No vino','Marcas cómo terminó la cita. Lo atendido suma a tu Caja.'],
-   ['Cancelar','Libera esa hora para otra clienta.'],
-   ['+ Agendar hora','Para anotar tú una cita a mano.']]},
- {tab:'servicios',t:'Servicios',d:'Aquí defines lo que haces. <b>Revisa bien los números</b>: de esto depende tu agenda.',p:[
-   ['Minutos','Cuánto dura el servicio. Bloquea ese tiempo en tu agenda.'],
-   ['Precio','Lo que cobras, en pesos.'],
-   ['Retoque (días)','Cada cuántos días le avisamos a la clienta que vuelva. 0 = no avisar.'],
-   ['Largos o tamaños','La clienta elige <b>siempre uno</b> (ej: Corto, Medio, Largo). Úsalo solo para tamaños.'],
-   ['Extras','Opcionales, se marcan solo si la clienta los pide (ej: Retiro, Nail art).'],
-   ['Cada fila','Nombre · <b>minutos</b> extra · <b>precio</b> extra. Ej correcto: Retiro · 15 · 3000.']],
-   tip:'⚠️ No pongas el precio en la casilla de minutos: 3000 minutos son 50 horas y la agenda queda sin espacio.'},
- {tab:'reservar',t:'Reservas en línea',d:'Tus clientas reservan solas, sin escribirte.',p:[
-   ['Tu enlace y QR','Compártelo en Instagram, WhatsApp o Facebook.'],
-   ['Así lo ve tu clienta','Vista previa de lo que ve al reservar.'],
-   ['Horas libres para compartir','Arma una historia con tus horas disponibles.'],
-   ['Botón de Instagram','Te deja la historia lista para subir.']]},
- {tab:'catalogo',t:'Catálogo',d:'Fotos de tus trabajos.',p:[
-   ['Agregar fotos','Puedes subir varias de una vez.'],
-   ['Servicio','A qué servicio pertenece el diseño.'],
-   ['Minutos y precio extra','Lo que suma ese diseño. Déjalo en 0 si no suma nada.']]},
- {tab:'clientas',t:'Clientas',d:'Tu lista de clientas.',p:[
-   ['Ficha','Toca una clienta para ver sus visitas y cuánto ha gastado.'],
-   ['Les toca retoque','Clientas a las que ya les toca volver. Avísales por WhatsApp con un toque.']]},
- {tab:'caja',t:'Caja',d:'Cuánto ganaste.',p:[
-   ['Total','Suma lo que marcaste como <b>Atendida</b>.'],
-   ['No vino','No suma a la caja.']]},
- {tab:'publicar',t:'Plan de publicaciones',d:'Cada día te dejamos historias listas.',p:[
-   ['Crear','Hace la imagen y la abre para compartir en Instagram o WhatsApp.'],
-   ['Texto','Copia el texto para acompañar la publicación.'],
-   ['Tu oferta','Si la llenas, aparece en tus historias.'],
-   ['Recordatorio','A qué hora y qué días te avisamos que publiques.']]},
- {tab:'ajustes',t:'Ajustes',d:'Los datos de tu negocio.',p:[
-   ['Nombre y WhatsApp','Aparecen en tu enlace. Al WhatsApp te llegan las reservas.'],
-   ['Días que atiendes · Abre · Cierra','Solo se puede reservar dentro de este horario.'],
-   ['Hora de almuerzo','Nadie puede reservar en ese rato.'],
-   ['Correo','Te avisamos cada reserva y te mandamos tu respaldo.']]},
- {tab:'agenda',t:'¡Listo! 💖',d:'30 días gratis para probar todo. Después $4.990 al mes, o menos con los planes de 3, 6 o 12 meses. Tus datos se respaldan solos.',p:[],tip:'Vuelve a ver esta guía cuando quieras en el menú → Guía de uso.'}
+ {t:'¡Bienvenida a Mimo! 💅',p:'Te muestro la app en la pantalla real: qué hace cada pestaña, cada botón y cada casilla. Toca <b>Siguiente</b> o desliza.'},
+ {tab:'agenda',q:'#nav button[onclick="go(\'agenda\')"]',t:'Agenda',p:'Tu día de trabajo: las horas anotadas y las que te quedan libres.'},
+ {tab:'agenda',q:'.hello .row.between',t:'Cambiar de día',p:'Con ‹ › pasas al día anterior o al siguiente. Toca la fecha del centro para saltar a cualquier día.'},
+ {tab:'agenda',q:'.hello .stats',t:'Resumen del día',p:'Cuántas clientas tienes, cuánto tiempo ocupado y cuánto vas a ganar ese día.'},
+ {tab:'agenda',q:'.card.cita',t:'Cada cita',p:'Hora, clienta, servicio, duración y precio. Abajo: <b>Recordar por WhatsApp</b>, <b>Confirmó</b>, <b>Atendida</b> (suma a tu Caja), <b>No vino</b> y <b>Cancelar</b> (libera la hora).'},
+ {tab:'agenda',q:'btn:+ Agendar hora',t:'Agendar hora',p:'Para anotar tú una cita a mano. Te muestro el formulario:'},
+ {tab:'agenda',hoja:'cita',q:'grp:Clienta',t:'Clienta',p:'Elige una clienta de tu lista, o toca <b>Nueva</b> para escribir nombre y celular.'},
+ {tab:'agenda',hoja:'cita',q:'grp:Servicio',t:'Servicio',p:'Elige el servicio. Si tiene largos o extras, aparecen abajo para marcarlos.'},
+ {tab:'agenda',hoja:'cita',q:'grp:Fecha',t:'Fecha y hora',p:'Elige el día. Abajo salen solo las <b>horas libres</b> donde cabe el servicio completo, y el total de tiempo y precio.'},
+ {tab:'clientas',q:'#nav button[onclick="go(\'clientas\')"]',t:'Clientas',p:'Todas tus clientas con su historial.'},
+ {tab:'clientas',q:'#view > input',t:'Buscador',p:'Escribe el nombre o el celular para encontrarla al tiro.'},
+ {tab:'clientas',q:'#lcli',t:'Tu lista',p:'Toca una clienta para ver sus visitas y lo que ha gastado. Arriba salen las que <b>les toca retoque</b> para avisarles por WhatsApp.'},
+ {tab:'reservar',q:'#nav .fab',t:'Reservas en línea',p:'El botón del centro. Tus clientas reservan solas y la cita cae directo en tu Agenda.'},
+ {tab:'reservar',q:'.rhero',t:'Tu página de reservas',p:'Este es tu enlace. Tócalo para copiarlo, <b>Compartir</b> para mandarlo y <b>Ver mi página</b> para verla como tu clienta.'},
+ {tab:'reservar',q:'.rstats',t:'Tus números',p:'Reservas que te llegaron por el enlace y cuánto generaron este mes.'},
+ {tab:'reservar',q:'.hlcard',t:'Horas libres para redes',p:'Tus cupos de los próximos días. Compártelos como historia de Instagram o por WhatsApp.'},
+ {tab:'reservar',q:'.sgrid',t:'Compartir en',p:'Un toque para mandar tu enlace por WhatsApp, Instagram, Facebook o Telegram.'},
+ {tab:'reservar',q:'sec:Código QR',t:'Código QR',p:'Imprímelo y ponlo en el espejo o la caja: lo escanean y reservan.'},
+ {tab:'reservar',q:'sec:Cómo reservan',t:'Cómo reservan tus clientas',p:'Días y horario, almuerzo y con cuánta anticipación pueden reservar.'},
+ {tab:'catalogo',q:'#nav button[onclick="go(\'catalogo\')"]',t:'Catálogo',p:'Fotos de tus trabajos. Tus clientas eligen el diseño al reservar.'},
+ {tab:'catalogo',q:'btn:+ Agregar fotos',t:'Agregar fotos',p:'Sube varias de una vez. A cada diseño le puedes poner minutos y precio extra (déjalo en 0 si no suma nada).'},
+ {tab:'caja',q:'#nav button[onclick="go(\'caja\')"]',t:'Caja',p:'Lo que ganaste: hoy, en la semana o en el mes.'},
+ {tab:'caja',q:'#view > .chips',t:'Elige el periodo',p:'Cambia entre Hoy, Semana y Mes.'},
+ {tab:'caja',q:'.hello.caja',t:'Lo cobrado',p:'Suma solo las citas marcadas como <b>Atendida</b>. "No vino" no suma.'},
+ {tab:'servicios',q:'#view .row.between[onclick^="editSvc"]',t:'Servicios',p:'Lo que ofreces, con duración y precio. Toca uno para editarlo. Te muestro qué es cada casilla:'},
+ {tab:'servicios',hoja:'svc',q:'grp:Minutos',t:'Minutos',p:'Cuánto dura el servicio. Ese tiempo se bloquea en tu agenda.'},
+ {tab:'servicios',hoja:'svc',q:'grp:Precio',t:'Precio',p:'Lo que cobras, en pesos.'},
+ {tab:'servicios',hoja:'svc',q:'grp:Retoque',t:'Retoque (días)',p:'Cada cuántos días le avisamos a la clienta que vuelva. 0 = no avisar.'},
+ {tab:'servicios',hoja:'svc',q:'grp:Largos',t:'Largos o tamaños',p:'La clienta elige <b>siempre uno</b> (Corto, Medio, Largo). Úsalo solo para tamaños. Cada fila: nombre · <b>minutos</b> extra · <b>precio</b> extra.'},
+ {tab:'servicios',hoja:'svc',q:'grp:Extras',t:'Extras',p:'Opcionales: se suman solo si la clienta los pide. Ej correcto: <b>Retiro · 15 · 3000</b>. ⚠️ No pongas el precio en minutos: 3000 minutos son 50 horas.'},
+ {tab:'servicios',hoja:'svc',q:'btn:Guardar',t:'Guardar',p:'Guarda los cambios. Si algo no cuadra, Mimo te avisa antes de guardar.'},
+ {tab:'publicar',q:'#view .card.hello',t:'Plan de publicaciones',p:'Cada día te dejamos historias listas. Toca <b>Crear</b> para compartirla y <b>Texto</b> para copiar lo que va escrito.'},
+ {tab:'publicar',q:'.pubmas',t:'Más ideas',p:'Crea otra historia cuando quieras: horas libres, un servicio, un diseño, tu oferta o tu QR.'},
+ {tab:'publicar',q:'sec:Tu oferta',t:'Tu oferta',p:'Si la escribes, aparece en tus historias. Vacía no sale.'},
+ {tab:'publicar',q:'sec:Recordatorio',t:'Recordatorio',p:'A qué hora y qué días te avisamos que publiques.'},
+ {tab:'ajustes',q:'#gearBtn',t:'Ajustes',p:'Todo lo de tu negocio y tu cuenta.'},
+ {tab:'ajustes',q:'#aj-negocio',t:'Tu negocio',p:'Nombre y WhatsApp (ahí te llegan las reservas) y qué rubros haces.'},
+ {tab:'ajustes',q:'#aj-horario',t:'Horario de atención',p:'Días, hora de apertura y cierre y almuerzo. Fuera de esto nadie puede reservar.'},
+ {tab:'ajustes',q:'#aj-plan',t:'Tu plan',p:'Días gratis que te quedan y planes con descuento. Pagas seguro con Mercado Pago.'},
+ {tab:'ajustes',q:'#aj-avisos',t:'Avisos',p:'Tu correo para avisarte cada reserva y el mensaje de recordatorio por WhatsApp.'},
+ {tab:'ajustes',q:'#aj-fid',t:'Tarjeta de fidelidad',p:'Premia a las clientas que vuelven.'},
+ {tab:'ajustes',q:'#aj-diseno',t:'Diseño',p:'Colores de tu app y tu página, y tu logo.'},
+ {tab:'ajustes',q:'#aj-resp',t:'Respaldo',p:'Tus datos se guardan en la nube. Si cambias de celular, los recuperas con tu correo.'},
+ {tab:'agenda',q:'header .gear[aria-label="Menú"]',t:'Menú',p:'Aquí está todo, y la <b>Guía de uso</b> para ver esto otra vez.'},
+ {t:'¡Listo! ✨',p:'Ya conoces Mimo. Empieza compartiendo tu enlace de reservas para que te lleguen clientas.'}
 ];
-let tourI=0,tourX=null;
-function abrirTour(){tourI=0;let el=document.getElementById('tour');if(!el){el=document.createElement('div');el.id='tour';el.className='tour guia';document.body.appendChild(el);
-  el.addEventListener('touchstart',e=>{tourX=e.touches[0].clientX},{passive:true});
-  el.addEventListener('touchend',e=>{if(tourX==null)return;const dx=e.changedTouches[0].clientX-tourX;tourX=null;if(dx<-50)tourSig();else if(dx>50&&tourI>0){tourI--;pintarTour()}},{passive:true})}
-  pintarTour()}
-function pintarTour(){const t=TOUR[tourI],ult=tourI===TOUR.length-1;
- if(tab!==t.tab){try{tab=t.tab;render();window.scrollTo(0,0)}catch(e){}}
- document.getElementById('tour').innerHTML=`<div class="tcard">
- <div class="row between" style="align-items:flex-start"><h2>${t.t}</h2>${ult?'':'<button class="skip" onclick="cerrarTour()">Salir</button>'}</div>
- <p>${t.d}</p>
- ${t.p.length?`<div class="tpartes">${t.p.map(([n,x])=>`<div><b>${n}</b><span>${x}</span></div>`).join('')}</div>`:''}
- ${t.tip?`<div class="tip">${t.tip}</div>`:''}
- <div class="tf"><div class="dots">${TOUR.map((_,i)=>`<i class="${i===tourI?'on':''}"></i>`).join('')}</div>
- <div class="tbtns">${tourI>0?'<button class="ghost" onclick="tourI--;pintarTour()">Atrás</button>':''}<button class="btn" onclick="tourSig()">${ult?'¡Empezar! ✨':'Siguiente'}</button></div></div></div>`;
- const tc=document.querySelector('#tour .tcard');if(tc)tc.scrollTop=0}
-function tourSig(){if(tourI<TOUR.length-1){tourI++;pintarTour()}else cerrarTour()}
-function cerrarTour(){const el=document.getElementById('tour');if(el)el.remove();L.tour=1;saveL();if(tab!=='agenda')go('agenda')}
+let tourI=0,tourDir=1,tourHoja=null;
+function tq(q){const vis=e=>e&&e.getClientRects().length;
+  if(q.startsWith('sec:')){const k=q.slice(4).toLowerCase();const h=[...document.querySelectorAll('#view .sec')].find(x=>x.textContent.trim().toLowerCase().startsWith(k));return h&&h.nextElementSibling}
+  if(q.startsWith('btn:')){const k=q.slice(4);const raiz=tourHoja?document.getElementById('sheetIn'):document.getElementById('view');return[...raiz.querySelectorAll('button')].find(b=>vis(b)&&b.textContent.trim().startsWith(k))}
+  if(q.startsWith('grp:')){const k=q.slice(4).toLowerCase(),si=document.getElementById('sheetIn');const lb=[...si.querySelectorAll('label')].find(l=>l.textContent.trim().toLowerCase().startsWith(k));if(!lb)return null;
+    if(lb.parentElement!==si&&lb.parentElement.parentElement&&lb.parentElement.parentElement.classList.contains('row'))return lb.parentElement;
+    const els=[lb];let n=lb.nextElementSibling;while(n&&n.tagName!=='LABEL'&&!(n.tagName==='BUTTON'&&!n.classList.contains('ghost'))&&!(n.tagName==='P')){els.push(n);if(n.tagName==='BUTTON')break;n=n.nextElementSibling}
+    return els}
+  return document.querySelector(q)}
+function rectDe(el){const rs=(Array.isArray(el)?el:[el]).map(e=>e.getBoundingClientRect()).filter(r=>r.width||r.height);if(!rs.length)return null;
+  return{top:Math.min(...rs.map(r=>r.top)),bottom:Math.max(...rs.map(r=>r.bottom)),left:Math.min(...rs.map(r=>r.left)),right:Math.max(...rs.map(r=>r.right))}}
+function tourAbreHoja(h){if(tourHoja===h)return false;closeSheet();tourHoja=h;if(!h)return true;
+  if(h==='cita'){nuevaCita()}else if(h==='svc'){const sv=st.servicios.find(x=>x.variantes.length&&x.extras.length)||st.servicios.find(x=>x.extras.length)||st.servicios[0];if(sv)editSvc(sv.id);else editSvc('',st.negocio.rubros[0])}
+  return true}
+function abrirTour(){tourI=0;tourDir=1;let g=document.getElementById('guia');if(!g){g=document.createElement('div');g.id='guia';document.body.appendChild(g);
+  let x0=null;g.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+  g.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)<50)return;if(dx<0)tourSig();else if(tourI>0)tourAnt()},{passive:true})}
+  g.style.display='block';pintarTour()}
+function pintarTour(){const g=document.getElementById('guia');if(!g)return;const t=TOUR[tourI];
+  const hojaCambio=tourAbreHoja(t.hoja||null);
+  if(t.tab&&tab!==t.tab){tab=t.tab;render();window.scrollTo(0,0)}
+  let el=t.q?tq(t.q):null;const r0=el&&rectDe(el);
+  if(t.q&&!r0){const n=tourI+tourDir;if(n>0&&n<TOUR.length-1){tourI=n;return pintarTour()}el=null}
+  const ult=tourI===TOUR.length-1;
+  g.innerHTML=`<div class="tour-hole${el?'':' sin'}"></div><div class="tour-tip"><div class="tt-top"><span>${tourI+1} de ${TOUR.length}</span>${ult?'':'<button onclick="cerrarTour()">Saltar guía</button>'}</div>
+   <h3>${t.t}</h3><p>${t.p}</p><div class="row">${tourI?'<button class="ghost" onclick="tourAnt()">‹ Atrás</button>':''}<button onclick="tourSig()">${ult?'¡Empezar! ✨':'Siguiente ›'}</button></div></div>`;
+  if(el){const pri=Array.isArray(el)?el[0]:el;const fijo=pri.closest('nav')||pri.closest('header');
+    if(!fijo){try{pri.scrollIntoView({block:'center',behavior:'instant'})}catch(e){pri.scrollIntoView()}}}
+  setTimeout(()=>posTour(el),hojaCambio&&t.hoja?380:30)}
+function posTour(el){const g=document.getElementById('guia');if(!g)return;const h=g.querySelector('.tour-hole'),t=g.querySelector('.tour-tip');if(!h||!t)return;const vw=innerWidth,vh=innerHeight;
+  const r=el&&rectDe(el);
+  if(!r){h.style.cssText='left:50%;top:40%;width:0;height:0';t.style.cssText='left:16px;right:16px;top:50%;transform:translateY(-50%)';return}
+  const pd=6,top=Math.max(8,r.top-pd),bot=Math.min(vh-8,r.bottom+pd),left=Math.max(6,r.left-pd),right=Math.min(vw-6,r.right+pd);
+  h.style.cssText=`left:${left}px;top:${top}px;width:${right-left}px;height:${Math.max(0,bot-top)}px`;
+  const th=t.offsetHeight||200;let y;
+  if(vh-bot>=th+20)y=bot+12;else if(top>=th+20)y=top-th-12;else y=Math.max(12,vh-th-90);
+  t.style.cssText=`left:14px;right:14px;top:${y}px`}
+function tourSig(){if(tourI<TOUR.length-1){tourI++;tourDir=1;pintarTour()}else cerrarTour()}
+function tourAnt(){if(tourI>0){tourI--;tourDir=-1;pintarTour()}}
+function cerrarTour(){const g=document.getElementById('guia');if(g){g.style.display='none';g.innerHTML=''}tourAbreHoja(null);L.tour=1;saveL();if(tab!=='agenda')go('agenda');window.scrollTo(0,0)}
+window.addEventListener('resize',()=>{const g=document.getElementById('guia');if(g&&g.style.display==='block')pintarTour()});
 
 // ---------- Menú lateral ----------
 const DIC={"rec": "<path d=\"M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z\"/>", "pub": "<path d=\"M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z\"/><path d=\"M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13\"/>", "svc": "<path d=\"M10 2h4v5h-4z\"/><rect x=\"6.5\" y=\"7\" width=\"11\" height=\"14.5\" rx=\"3.5\"/><path d=\"M9.5 11.5c1 .8 4 .8 5 0\"/>", "aj": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1\"/>", "plan": "<path d=\"M12 2 9.5 8.5 3 9l5 4.5L6.5 20 12 16.5 17.5 20 16 13.5 21 9l-6.5-.5z\"/>", "cont": "<rect x=\"5\" y=\"2.5\" width=\"14\" height=\"19\" rx=\"3\"/><path d=\"M8.5 6.5h7v3h-7z\"/><path d=\"M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 17h.01M12 17h.01M15.5 17h.01\"/>", "resp": "<path d=\"M7 18a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 7a4.5 4.5 0 0 1-.5 11z\"/><path d=\"M12 11v6M9.5 13.5 12 11l2.5 2.5\"/>", "guia": "<circle cx=\"12\" cy=\"12\" r=\"9.5\"/><path d=\"m15.5 8.5-2 5-5 2 2-5z\"/>", "priv": "<path d=\"M12 2.5 4.5 5.5v6c0 4.6 3.2 8.6 7.5 10 4.3-1.4 7.5-5.4 7.5-10v-6z\"/><path d=\"m9 12 2.2 2.2L15.5 10\"/>"},DIG={"rec": "#ffe3ec,#ffd0de,#d94c7c", "pub": "#fff0e0,#ffdcc0,#e0702a", "svc": "#ffe3ef,#ffcfe3,#d6488a", "aj": "#ece8ff,#ddd5ff,#7a62d6", "plan": "#fff1d9,#ffe2b8,#e0892a", "cont": "#ddf7ea,#c6efdb,#249a68", "resp": "#e0f2fd,#cbe7fb,#2f86c9", "guia": "#ffe6ea,#ffd3da,#de5b78", "priv": "#e6e9ff,#d4d9ff,#5864d4"};
