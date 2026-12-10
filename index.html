@@ -943,6 +943,9 @@ async function sincronizar(){
   sincronizando=false;enviarCatalogo();
 }
 let pidiendo=false;
+async function recuperarReservas(){if(!st.negocio.registrado||!L.codigo)return toast('Activa tu cuenta primero');if(!navigator.onLine)return toast('Sin internet');
+  const antes=st.citas.length;toast('Buscando reservas…');const d=L.desde;L.desde=0;await pedirNuevas();L.desde=Math.max(L.desde||0,d||0);saveL();
+  const n=st.citas.length-antes;toast(n?('¡Listo! Volvieron '+n+(n===1?' reserva':' reservas')):'No había reservas del enlace por recuperar');if(n){save();render()}}
 async function pedirNuevas(){
   if(!st.negocio.registrado||!L.codigo||!navigator.onLine||pidiendo)return;pidiendo=true;
   try{const r0=await fetch(API+'?'+new URLSearchParams({accion:'nuevas',id:L.id,desde:L.desde||0,_:Date.now()}),{cache:'no-store'});const j=await r0.json();
@@ -1044,7 +1047,9 @@ function borrarDis(id){st.catalogo=st.catalogo.filter(d=>d.id!==id);delete IMG[i
 // ---------- Clientas + retoques ----------
 let confirmCli='';
 function borrarCli(id){if(confirmCli!==id){confirmCli=id;toast('Toca otra vez para eliminar a la clienta y sus horas');setTimeout(()=>confirmCli='',3000);return}
-  st.clientas=st.clientas.filter(k=>k.id!==id);st.citas=st.citas.filter(c=>c.clientaId!==id);confirmCli='';save();render();toast('Clienta eliminada')}
+  const k0=st.clientas.find(k=>k.id===id),c0=st.citas.filter(c=>c.clientaId===id);try{localStorage.setItem('mimo_borrada',JSON.stringify({k:k0,c:c0}))}catch(e){}
+  st.clientas=st.clientas.filter(k=>k.id!==id);st.citas=st.citas.filter(c=>c.clientaId!==id);confirmCli='';save();render();toastDeshacer('Clienta eliminada')}
+function toastDeshacer(t){toast(t+' · toca aquí para deshacer');const e=document.getElementById('toast');if(!e)return;e.style.pointerEvents='auto';e.style.cursor='pointer';clearTimeout(toast.t);toast.t=setTimeout(()=>{e.style.display='none';e.onclick=null},7000);e.onclick=()=>{try{const b=JSON.parse(localStorage.getItem('mimo_borrada'));if(b&&b.k&&!st.clientas.some(k=>k.id===b.k.id)){st.clientas.push(b.k);b.c.forEach(c=>{if(!st.citas.some(x=>x.id===c.id))st.citas.push(c)});save();render();toast('Clienta recuperada')}}catch(x){}e.onclick=null}}
 function vClientas(){
   const t=ymd(hoy());
   const filas=st.clientas.map(k=>{
@@ -1679,7 +1684,7 @@ function vAjustes(){
    <label class="btn ghost sm" style="margin:0;color:var(--plum)">Subir logo<input type="file" accept="image/*" style="display:none" onchange="subirLogo(event)"></label>
    ${N.logo?'<button class="ghost sm" onclick="st.negocio.logo=\'\';save();render()">Quitar</button>':''}</div></div>
   <div class="card" id="aj-resp">${gh('☁️','Respaldo de tus datos',L.respaldo?'Último: '+new Date(L.respaldo).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Todavía sin respaldo')}<p class="muted">${!N.registrado?'Activa tu cuenta para respaldar.':(N.correo?'Tu agenda, clientas y servicios se guardan solos en la nube. Si cambias de celular, los recuperas con tu correo.':'⚠️ Escribe tu correo en Avisos: con él recuperas tus datos si cambias de celular.')}</p>
-   <div class="row" style="flex-wrap:wrap"><button class="sm" onclick="respaldar(true)">Respaldar ahora</button><button class="ghost sm" onclick="descargarCopia()">Copia con fotos</button><button class="ghost sm" onclick="abrirRecuperar()">Recuperar datos</button></div><p class="muted" style="margin:8px 0 0">Las fotos del catálogo solo van en la copia descargada: guárdala en Drive o envíatela por WhatsApp.</p></div>
+   <div class="row" style="flex-wrap:wrap"><button class="sm" onclick="respaldar(true)">Respaldar ahora</button><button class="ghost sm" onclick="descargarCopia()">Copia con fotos</button><button class="ghost sm" onclick="abrirRecuperar()">Recuperar datos</button><button class="ghost sm" onclick="recuperarReservas()">Recuperar reservas del enlace</button></div><p class="muted" style="margin:8px 0 0">Las fotos del catálogo solo van en la copia descargada: guárdala en Drive o envíatela por WhatsApp.</p></div>
   <h3 class="sectiontitle">Herramientas y ayuda</h3>
   <div class="card herr"><div class="herr-ic">$</div><div class="herr-tx"><b>Contador de Bolsillo</b><small>Ganancias, IVA y lo del SII de tu negocio, en simple.</small></div>${(()=>{const ios=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)&&!/Android/.test(navigator.userAgent),u=ios?EXTRAS.contadorWeb:EXTRAS.contador;return u?`<a class="btn sm" href="${u}" target="_blank" rel="noopener">${ios?'Abrir':'Descargar'}</a>`:`<span class="tag">Muy pronto</span>`})()}</div>
   <div class="card herr"><div class="herr-ic">?</div><div class="herr-tx"><b>Guía de uso</b><small>Cómo funciona Mimo, paso a paso.</small></div><button class="ghost sm" onclick="abrirTour()">Ver guía</button></div>

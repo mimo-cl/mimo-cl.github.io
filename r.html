@@ -203,11 +203,13 @@ const V=h=>{document.getElementById('v').innerHTML=h};
 const codigo=new URLSearchParams(location.search).get('b')||'';
 let P=null,ocupado=[],ahora=null,cargado=Date.now(),r={paso:0},enviando=false,error='';
 let datos=(()=>{try{return JSON.parse(localStorage.getItem('mimo_cliente'))||{}}catch(e){return{}}})();
-async function api(q){const res=await fetch(API+'?'+new URLSearchParams(Object.assign({},q,{_:Date.now()})),{cache:'no-store'});return res.json()}
+async function api(q,n){n=n||0;try{const ac=window.AbortController?new AbortController():null,tm=ac&&setTimeout(()=>ac.abort(),20000);
+  const res=await fetch(API+'?'+new URLSearchParams(Object.assign({},q,{_:Date.now()})),{cache:'no-store',signal:ac?ac.signal:undefined});clearTimeout(tm);
+  const tx=await res.text();return JSON.parse(tx)}catch(e){if(n<2&&q.accion!=='reservar'){await new Promise(r=>setTimeout(r,1500*(n+1)));return api(q,n+1)}throw e}}
 function pantalla(t,p,wa){V(`<div class="hero">${P?`<div class="lg">${lgHTML(TEMAS[P.tema]||TEMAS.algodon)}</div>`:''}<h2>${esc(t)}</h2><p class="muted">${esc(p)}</p></div>${wa&&P&&P.w?`<a class="btn" style="width:100%" href="https://wa.me/${esc(P.w)}" target="_blank" rel="noopener">Escribir por WhatsApp</a>`:'<button style="width:100%" onclick="cargar()">Reintentar</button>'}`)}
 async function cargar(){
   if(!codigo){pantalla('Enlace incompleto','Pídele de nuevo el enlace de reservas a tu salón.');return}
-  V('<div class="hero"><p class="muted">Cargando…</p></div>');
+  V('<div class="hero"><p class="muted">Cargando tu salón…</p></div>');
   try{const j=await api({accion:'publico',b:codigo});
     if(!j.ok){pantalla('No encontramos este salón','Revisa el enlace o pídele uno nuevo.');return}
     P=j.perfil||{};MAXD=+P.dd||90;ocupado=j.ocupado||[];ahora=j.ahora;cargado=Date.now();
@@ -215,7 +217,7 @@ async function cargar(){
     tema();document.title='Reserva en '+(P.n||'tu salón');
     if(!j.activo){pantalla('Reservas en pausa','Por ahora no se puede reservar en línea. Escríbele directo al salón.',true);return}
     render();
-  }catch(e){pantalla('Sin conexión','Revisa tu internet e inténtalo de nuevo.')}
+  }catch(e){pantalla('No pudimos cargar','Puede ser tu señal o el navegador. Toca Reintentar o abre el enlace en Chrome o Safari.')}
 }
 function tema(){const t=TEMAS[P.tema]||TEMAS.algodon;Object.entries(t.v).forEach(([k,v])=>document.documentElement.style.setProperty('--'+k,v));document.querySelector('meta[name=theme-color]').content=t.v.bg;return t}
 const X=()=>P.x||[];
