@@ -233,7 +233,7 @@ function sel(){const s=X()[r.i];if(!s)return null;const v=(s.v||[])[r.v],g=(s.g|
 function hoyF(){return ahora&&ahora.f?ahora.f:ymd(new Date())}
 function minAhora(){if(ahora&&ahora.m!=null)return ahora.m+Math.floor((Date.now()-cargado)/60000);const d=new Date();return d.getHours()*60+d.getMinutes()}
 let MAXD=90;
-function abierto(f){const ds=P.d&&P.d.length?P.d:[1,2,3,4,5,6];const d=new Date(f+'T12:00');const lim=new Date(hoyF()+'T12:00');lim.setDate(lim.getDate()+MAXD);return f>=hoyF()&&d<=lim&&ds.includes(d.getDay())}
+function abierto(f){if(P.e&&P.e[f]&&P.e[f].c)return false;const ds=P.d&&P.d.length?P.d:[1,2,3,4,5,6];const d=new Date(f+'T12:00');const lim=new Date(hoyF()+'T12:00');lim.setDate(lim.getDate()+MAXD);return f>=hoyF()&&d<=lim&&ds.includes(d.getDay())}
 function diasDisp(){const out=[],b=new Date(hoyF()+'T12:00');for(let i=0;i<=MAXD;i++){const d=new Date(b);d.setDate(b.getDate()+i);const f=ymd(d);if(abierto(f))out.push(f)}return out}
 function calendario(m){
   const mes=r.mes||hoyF().slice(0,7),[y,mo]=mes.split('-').map(Number),pri=new Date(y,mo-1,1),nd=new Date(y,mo,0).getDate(),off=(pri.getDay()+6)%7;
@@ -245,7 +245,7 @@ function calendario(m){
   return h+'</div><p class="muted" style="margin:8px 0 0;font-size:12px">Los días con punto tienen horas libres.</p></div>';
 }
 function movMes(k){const[y,mo]=(r.mes||hoyF().slice(0,7)).split('-').map(Number);const d=new Date(y,mo-1+k,1);r.mes=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');render()}
-function libres(f,m){const a=toMin(P.i||'10:00'),b=toMin(P.f||'20:00'),st=+P.v||15,ant=+P.ant||30,out=[];const lim=f===hoyF()?minAhora()+ant:-1;
+function libres(f,m){const E=(P.e||{})[f]||{};if(E.c)return[];const a=toMin(E.i||P.i||'10:00'),b=toMin(E.f||P.f||'20:00'),st=+P.v||15,ant=+P.ant||30,out=[];const lim=f===hoyF()?minAhora()+ant:-1;
   for(let t=a;t+m<=b;t+=st){if(t<lim)continue;if(ocupado.some(o=>o[0]===f&&toMin(o[1])<t+m&&t<toMin(o[1])+(+o[2]||30)))continue;if(P.al&&P.al[1]&&P.al[0]<t+m&&t<P.al[0]+P.al[1])continue;out.push(t)}return out}
 function render(){
   const t=tema(),pasos=`<div class="steps">${[0,1,2,3].map(i=>`<i class="${i<=r.paso?'on':''}"></i>`).join('')}</div>`;

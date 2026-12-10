@@ -414,11 +414,23 @@ function toast(t){const el=document.getElementById('toast');el.textContent=t;el.
 function wa(tel,msg){let n=String(tel||'').replace(/\D/g,'');if(n.length===9)n='56'+n;if(n.length===8)n='569'+n;return 'https://wa.me/'+n+'?text='+encodeURIComponent(msg)}
 
 // horas libres
+function espDia(f){const e=(st.negocio.esp||{})[f];return e||null}
+function setEsp(f,v){if(!f)return toast('Elige una fecha');st.negocio.esp=Object.assign({},st.negocio.esp||{});if(v)st.negocio.esp[f]=v;else delete st.negocio.esp[f];save();render();toast(v?(v.c?'Listo: ese día no se puede reservar':'Horario especial guardado'):'Día especial quitado')}
+function espFuturos(){const h=ymd(hoy()),e=st.negocio.esp||{};return Object.keys(e).filter(f=>f>=h).sort()}
+function espPerfil(){const o={};espFuturos().forEach(f=>o[f]=st.negocio.esp[f]);return o}
+function espHTML(){const ls=espFuturos(),hoyS=ymd(hoy());
+  return `<label style="margin-top:14px">📅 Días especiales (un día libre o con otro horario)</label>
+  <div class="row" style="align-items:flex-end;flex-wrap:wrap"><div style="flex:1 1 100%"><label>Fecha</label><input id="espF" type="date" min="${hoyS}" value="${hoyS}"></div>
+  <div style="flex:1;min-width:90px"><label>Desde</label><input id="espI" type="time" step="900" value="${st.negocio.inicio}"></div><div style="flex:1;min-width:90px"><label>Hasta</label><input id="espT" type="time" step="900" value="${st.negocio.fin}"></div></div>
+  <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="sm" onclick="setEsp(document.getElementById('espF').value,{c:1})">No trabajo ese día</button><button class="ghost sm" onclick="const i=document.getElementById('espI').value,t=document.getElementById('espT').value;if(!i||!t||toMin(t)<=toMin(i))return toast('Revisa las horas');setEsp(document.getElementById('espF').value,{i,f:t})">Guardar horario de ese día</button></div>
+  ${ls.length?`<div style="margin-top:10px">${ls.map(f=>{const e=st.negocio.esp[f];return`<div class="row between" style="padding:8px 0;border-top:1px solid var(--line)"><span><b>${esc(fechaEsp(f))}</b><br><span class="muted">${e.c?'No trabajas':'Atiendes de '+e.i+' a '+e.f}</span></span><button class="ghost sm" onclick="setEsp('${f}',null)">Quitar</button></div>`}).join('')}</div>`:'<p class="muted" style="margin:8px 0 0">Ej: el 31 no trabajas, o el 24 solo atiendes en la mañana. Tus clientas no verán horas fuera de eso.</p>'}`}
+function fechaEsp(f){const t=new Date(f+'T12:00').toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'});return t.charAt(0).toUpperCase()+t.slice(1)}
 function almuerzo(){const a=st.negocio.alm;if(!a||!(+a.m))return null;return[toMin(a.h||'13:00'),+a.m]}
 function textoAlm(){const a=almuerzo();if(!a)return'';const f=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');return f(a[0])+' – '+f(a[0]+a[1])}
 function setAlm(k,v){st.negocio.alm=Object.assign({h:'13:00',m:0},st.negocio.alm||{});st.negocio.alm[k]=k==='m'?+v:v;save();render();toast(+st.negocio.alm.m?'Almuerzo guardado: tus clientas no podrán reservar en ese horario':'Sin hora de almuerzo')}
 function libres(fecha,minutos,ignorar){
-  const ini=toMin(st.negocio.inicio),fin=toMin(st.negocio.fin);
+  const ed=espDia(fecha);if(ed&&ed.c)return[];
+  const ini=toMin(ed&&ed.i||st.negocio.inicio),fin=toMin(ed&&ed.f||st.negocio.fin);
   const ocup=st.citas.filter(c=>c.fecha===fecha&&c.estado!=='cancelada'&&c.id!==ignorar);
   const out=[];const ahora=new Date();const esHoy=fecha===ymd(ahora);const mNow=ahora.getHours()*60+ahora.getMinutes();
   for(let m=ini;m+minutos<=fin;m+=15){
@@ -935,7 +947,7 @@ function programarSync(){clearTimeout(syncT);syncT=setTimeout(sincronizar,3000)}
 async function sincronizar(){
   if(!st.negocio.registrado||!L.codigo||!navigator.onLine||sincronizando)return;sincronizando=true;
   try{const N=st.negocio,h0=ymd(hoy()),c=catalogoReserva(true);
-    const perfil={n:N.nombre,b:N.dueña||'',w:normTel(N.whatsapp),i:N.inicio,f:N.fin,v:15,d:N.dias,tema:N.tema,ant:+N.ant||30,dd:+N.dd||90,al:almuerzo(),app:'mimo',pu:pubCfg().on?1:0,pd:pubCfg().dias,s:c.flat,x:c.x};
+    const perfil={n:N.nombre,b:N.dueña||'',w:normTel(N.whatsapp),i:N.inicio,f:N.fin,v:15,d:N.dias,tema:N.tema,ant:+N.ant||30,dd:+N.dd||90,al:almuerzo(),app:'mimo',pu:pubCfg().on?1:0,pd:pubCfg().dias,e:espPerfil(),s:c.flat,x:c.x};
     const ocupado=st.citas.filter(x=>x.fecha>=h0&&x.estado!=='cancelada').map(x=>[x.fecha,hm(x.inicio),+x.dur||30,x.id,((cli(x.clientaId)||{}).nombre||'').split(' ')[0]]);
     const r0=await fetch(API,{method:'POST',body:JSON.stringify({accion:'perfil',id:L.id,correo:N.correo||'',perfil,ocupado})});
     const j=await r0.json();if(j&&j.codigo&&j.codigo!==L.codigo){L.codigo=j.codigo;saveL();if(tab==='reservar')render()}
@@ -1393,7 +1405,7 @@ async function enviarCatalogo(forzar){if(enviandoCat||!st.negocio.registrado||!L
 
 // ---------- Horas libres para compartir ----------
 let hlSel=0;
-function diasAbiertos(n){const out=[];let f=ymd(hoy());for(let i=0;i<21&&out.length<n;i++){if(st.negocio.dias.includes(new Date(f+'T12:00').getDay()))out.push(f);f=addDays(f,1)}return out}
+function diasAbiertos(n){const out=[];let f=ymd(hoy());for(let i=0;i<21&&out.length<n;i++){if(st.negocio.dias.includes(new Date(f+'T12:00').getDay())&&!(espDia(f)||{}).c)out.push(f);f=addDays(f,1)}return out}
 function durBase(){return 60}
 function horasLibres(f){const d=durBase(),out=[];let tope=-1;for(const t of libres(f,d)){if(t>=tope){out.push(t);tope=t+d}}return out}
 function nomDia(f){const h=ymd(hoy());if(f===h)return'Hoy';if(f===addDays(h,1))return'Mañana';const t=new Date(f+'T12:00').toLocaleDateString('es-CL',{weekday:'long',day:'numeric'});return t.charAt(0).toUpperCase()+t.slice(1)}
@@ -1667,7 +1679,7 @@ function vAjustes(){
   <label>Días que atiendes</label><div class="chips">${[1,2,3,4,5,6,0].map(d=>`<button class="chip ${N.dias.includes(d)?'on':''}" onclick="togDia(${d})">${DIAS[d]}</button>`).join('')}</div>
   <div class="row"><div style="flex:1"><label>Abre</label><input type="time" value="${N.inicio}" onchange="st.negocio.inicio=this.value;save()"></div><div style="flex:1"><label>Cierra</label><input type="time" value="${N.fin}" onchange="st.negocio.fin=this.value;save()"></div></div>
   <label>🍽️ Hora de almuerzo (nadie puede reservar en ese horario)</label><div class="chips">${[[0,'Sin almuerzo'],[30,'30 min'],[60,'1 hora'],[90,'1 h 30'],[120,'2 horas']].map(([m,t])=>`<button class="chip ${(+((N.alm||{}).m)||0)===m?'on':''}" onclick="setAlm('m',${m})">${t}</button>`).join('')}</div>
-  ${almuerzo()?`<div class="row" style="align-items:flex-end"><div style="flex:1"><label>Empieza a las</label><input type="time" step="900" value="${N.alm.h||'13:00'}" onchange="setAlm('h',this.value)"></div><div style="flex:1;padding-bottom:12px" class="muted">Almuerzo: <b>${textoAlm()}</b></div></div>`:''}</div>
+  ${almuerzo()?`<div class="row" style="align-items:flex-end"><div style="flex:1"><label>Empieza a las</label><input type="time" step="900" value="${N.alm.h||'13:00'}" onchange="setAlm('h',this.value)"></div><div style="flex:1;padding-bottom:12px" class="muted">Almuerzo: <b>${textoAlm()}</b></div></div>`:''}${espHTML()}</div>
   <div class="card" id="aj-plan">${gh('💳','Tu plan','')}${planHTML()}</div>
   <div class="card" id="aj-avisos">${gh('🔔','Avisos de reservas','Correo y notificaciones')}
    <label>Correo (te avisamos cada reserva y cada mañana tu agenda)</label><input type="email" inputmode="email" placeholder="tucorreo@gmail.com" value="${esc(N.correo||'')}" onchange="st.negocio.correo=this.value.trim();save();verificar()">
