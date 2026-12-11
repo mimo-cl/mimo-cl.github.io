@@ -1,7 +1,11 @@
 /**
- * Registro de usuarios de mis apps (YUNQUE, y luego Mimo, Silla y Contador).
- * Guarda nombre, celular e ID de cada teléfono en la hoja "Registros"
+ * Registro de usuarios de mis apps (YUNQUE, Nutri, Kine, Mimo, Silla y Contador).
+ * Guarda los datos de cada teléfono en la hoja "Registros"
  * y le entrega la lista al Panel solo si trae la clave correcta.
+ *
+ * Versión 2 (11-dic-2026): además de nombre, celular e ID guarda RUT, fecha de nacimiento,
+ * peso, correo y WhatsApp. Son opcionales. El Panel junta por RUT a la misma persona
+ * en YUNQUE, Nutri y Kine: el RUT es el identificador del enlace entre las tres apps.
  *
  * CÓMO INSTALARLO (una sola vez):
  * 1. Crea una Planilla de Google nueva (ej: "Registros apps").
@@ -11,18 +15,40 @@
  * 5. Implementar → Nueva implementación → tipo "Aplicación web".
  *    Ejecutar como: Yo.  Quién tiene acceso: Cualquier persona.  → Implementar → Autorizar.
  * 6. Copia la "URL de la aplicación web" (termina en /exec) y pásasela a Claude.
+ * Para actualizar: pega el archivo nuevo SIN cambiar tu CLAVE, guarda, y en
+ * Implementar → Administrar implementaciones → Editar → Nueva versión → Implementar (la URL no cambia).
+ * Las columnas nuevas se agregan solas a la hoja que ya existe; no se borra nada.
+ *
+ * QUÉ RECIBE (POST con JSON):
+ *   { accion:'registro', app, id, nombre, celular, plat, rut?, nacimiento?, peso?, correo?, whatsapp? }
+ *     app        'Yunque' | 'Nutri' | 'Kine' | 'Mimo' | 'Silla' | 'Contador'
+ *     rut        con o sin puntos y guion ("12.345.678-5" o "123456785"). Se revisa el dígito verificador
+ *                y se guarda como "12345678-5".
+ *     nacimiento "AAAA-MM-DD" o "DD-MM-AAAA" (también con /). Edad entre 5 y 110 años.
+ *     peso       kilos, de 20 a 300 (acepta "72,5").
+ *     correo     se guarda en minúsculas.
+ *     whatsapp   igual que celular; un celular chileno de 9 dígitos queda como +569…
+ *     Lo que no venga, o venga vacío, no se toca: si la persona ya tenía RUT y la app no lo manda, queda el que estaba.
+ *     Respuesta: {ok:true}  o  {ok:false, error:'datos'|'rut'|'nacimiento'|'peso'|'correo'|'whatsapp'|'limite'}
+ *   { accion:'borrar', app, id }   borra el registro de ese teléfono (lo manda YUNQUE cuando el socio borra todo).
+ *   { accion:'lista', clave }      solo el Panel: devuelve todos los registros.
  */
 const CLAVE = 'CAMBIA-ESTA-CLAVE';
 const HOJA = 'Registros';
-const APPS = ['Yunque', 'Mimo', 'Silla', 'Contador'];
-const COLS = ['Fecha de registro', 'App', 'ID', 'Nombre', 'Celular', 'Plataforma', 'Última vez'];
+const VERSION = 'registro-2';
+const APPS = ['Yunque', 'Nutri', 'Kine', 'Mimo', 'Silla', 'Contador'];
+const COLS = ['Fecha de registro', 'App', 'ID', 'Nombre', 'Celular', 'Plataforma', 'Última vez',
+  'RUT', 'Fecha de nacimiento', 'Peso (kg)', 'Correo', 'WhatsApp'];
+const TEXTO = ['ID', 'Nombre', 'Celular', 'RUT', 'Fecha de nacimiento', 'Correo', 'WhatsApp']; // que la planilla no los convierta en número o fecha
+const EXTRA = { rut: 'RUT', nacimiento: 'Fecha de nacimiento', peso: 'Peso (kg)', correo: 'Correo', whatsapp: 'WhatsApp' };
 
-function doGet() { return out_({ ok: true, servicio: 'registro' }); }
+function doGet() { return out_({ ok: true, servicio: 'registro', version: VERSION }); }
 
 function doPost(e) {
   let b = {};
   try { b = JSON.parse(e.postData.contents); } catch (x) { return out_({ ok: false, error: 'json' }); }
   if (b.accion === 'registro') return registro_(b);
+  if (b.accion === 'borrar') return borrar_(b);
   if (b.accion === 'lista') return lista_(b);
   return out_({ ok: false, error: 'accion' });
 }
@@ -33,6 +59,8 @@ function registro_(b) {
   const nombre = limpio_(b.nombre, 60), celular = String(b.celular || '').replace(/[^\d+]/g, '').slice(0, 16);
   if (nombre.length < 2 || celular.replace(/\D/g, '').length < 8) return out_({ ok: false, error: 'datos' });
   const plat = limpio_(b.plat, 10);
+  const extra = extras_(b);
+  if (extra.error) return out_({ ok: false, error: extra.error });
   // freno: máximo 6 envíos por teléfono cada 10 minutos
   const cache = CacheService.getScriptCache(), ck = 'r' + app + id, n = +(cache.get(ck) || 0);
   if (n >= 6) return out_({ ok: false, error: 'limite' });
@@ -40,13 +68,85 @@ function registro_(b) {
 
   const lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
-    const h = hoja_(), ahora = new Date();
-    const f = h.getRange('C:C').createTextFinder(id).matchEntireCell(true).findAll()
-      .filter(c => h.getRange(c.getRow(), 2).getValue() === app)[0];
-    if (f) h.getRange(f.getRow(), 4, 1, 4).setValues([[nombre, celular, plat, ahora]]);
-    else h.appendRow([ahora, app, id, nombre, celular, plat, ahora]);
+    const h = hoja_(), c = columnas_(h), ahora = new Date();
+    const fila = filaDe_(h, c, app, id);
+    if (fila) {
+      const ancho = h.getLastColumn(), r = h.getRange(fila, 1, 1, ancho).getValues()[0];
+      r[c['Nombre'] - 1] = nombre; r[c['Celular'] - 1] = celular; r[c['Plataforma'] - 1] = plat; r[c['Última vez'] - 1] = ahora;
+      Object.keys(extra.datos).forEach(k => { r[c[EXTRA[k]] - 1] = extra.datos[k]; });
+      h.getRange(fila, 1, 1, ancho).setValues([r]);
+    } else {
+      const r = new Array(h.getLastColumn()).fill('');
+      const v = { 'Fecha de registro': ahora, 'App': app, 'ID': id, 'Nombre': nombre, 'Celular': celular, 'Plataforma': plat, 'Última vez': ahora };
+      Object.keys(extra.datos).forEach(k => { v[EXTRA[k]] = extra.datos[k]; });
+      Object.keys(v).forEach(k => { r[c[k] - 1] = v[k]; });
+      h.appendRow(r);
+    }
   } finally { lock.releaseLock(); }
   return out_({ ok: true });
+}
+
+// Los 5 datos nuevos. Solo se devuelven los que vienen con algo; si alguno viene mal, se avisa cuál.
+function extras_(b) {
+  const d = {}, hay = k => b[k] != null && String(b[k]).trim() !== '';
+  if (hay('rut')) { const r = rut_(b.rut); if (!r) return { error: 'rut' }; d.rut = r; }
+  if (hay('nacimiento')) { const f = nacimiento_(b.nacimiento); if (!f) return { error: 'nacimiento' }; d.nacimiento = f; }
+  if (hay('peso')) {
+    const p = Number(String(b.peso).replace(',', '.'));
+    if (!isFinite(p) || p < 20 || p > 300) return { error: 'peso' };
+    d.peso = Math.round(p * 10) / 10;
+  }
+  if (hay('correo')) {
+    const m = String(b.correo).trim().toLowerCase();
+    if (m.length > 80 || !/^[^\s@"'<>]+@[^\s@"'<>]+\.[a-z]{2,}$/.test(m)) return { error: 'correo' };
+    d.correo = m;
+  }
+  if (hay('whatsapp')) { const w = fono_(b.whatsapp); if (!w) return { error: 'whatsapp' }; d.whatsapp = w; }
+  return { datos: d };
+}
+
+// RUT chileno con dígito verificador (módulo 11). Devuelve "12345678-5" o '' si no es válido.
+function rut_(s) {
+  const t = String(s || '').toUpperCase().replace(/[^0-9K]/g, '');
+  if (!/^\d{7,8}[0-9K]$/.test(t)) return '';
+  const cuerpo = t.slice(0, -1), dv = t.slice(-1);
+  let suma = 0, m = 2;
+  for (let i = cuerpo.length - 1; i >= 0; i--) { suma += +cuerpo[i] * m; m = m === 7 ? 2 : m + 1; }
+  const r = 11 - (suma % 11), esperado = r === 11 ? '0' : r === 10 ? 'K' : String(r);
+  return dv === esperado ? String(+cuerpo) + '-' + dv : '';
+}
+
+// "AAAA-MM-DD", "DD-MM-AAAA" o "DD/MM/AAAA" → "AAAA-MM-DD"; edad entre 5 y 110 años.
+function nacimiento_(s) {
+  const t = String(s || '').trim();
+  let m = t.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/), y, mo, d;
+  if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+  else { m = t.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/); if (!m) return ''; d = +m[1]; mo = +m[2]; y = +m[3]; }
+  const f = new Date(y, mo - 1, d);
+  if (f.getFullYear() !== y || f.getMonth() !== mo - 1 || f.getDate() !== d) return '';
+  const hoy = new Date(), edad = (hoy - f) / (365.25 * 864e5);
+  if (edad < 5 || edad > 110) return '';
+  return y + '-' + String(mo).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+}
+
+// Teléfono: solo dígitos; un celular chileno (9 dígitos que parten en 9) queda como +569…
+function fono_(s) {
+  const d = String(s || '').replace(/\D/g, '');
+  if (d.length < 8 || d.length > 15) return '';
+  return '+' + (/^9\d{8}$/.test(d) ? '56' + d : d);
+}
+
+function borrar_(b) {
+  const app = String(b.app || ''), id = String(b.id || '');
+  if (APPS.indexOf(app) < 0 || !/^[A-Za-z0-9_-]{4,40}$/.test(id)) return out_({ ok: false, error: 'datos' });
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  let n = 0;
+  try {
+    const h = hoja_(), c = columnas_(h);
+    let f;
+    while ((f = filaDe_(h, c, app, id))) { h.deleteRow(f); n++; }
+  } finally { lock.releaseLock(); }
+  return out_({ ok: true, borrados: n });
 }
 
 function lista_(b) {
@@ -56,20 +156,58 @@ function lista_(b) {
     cache.put('fallos', String(fallos + 1), 900);
     return out_({ ok: false, error: 'clave' });
   }
-  const h = hoja_(), n = h.getLastRow();
-  const filas = n < 2 ? [] : h.getRange(2, 1, n - 1, 7).getValues();
-  const tz = Session.getScriptTimeZone(), f = d => d instanceof Date ? Utilities.formatDate(d, tz, 'yyyy-MM-dd HH:mm') : String(d || '');
-  const lista = filas.filter(r => r[2]).map(r => ({ alta: f(r[0]), app: r[1], id: String(r[2]), nombre: String(r[3]), celular: String(r[4]), plat: String(r[5]), ultima: f(r[6]) }))
-    .sort((a, b) => a.alta < b.alta ? 1 : -1);
-  return out_({ ok: true, lista: lista });
+  const h = hoja_(), c = columnas_(h), n = h.getLastRow();
+  const filas = n < 2 ? [] : h.getRange(2, 1, n - 1, h.getLastColumn()).getValues();
+  const tz = Session.getScriptTimeZone();
+  const f = d => d instanceof Date ? Utilities.formatDate(d, tz, 'yyyy-MM-dd HH:mm') : String(d || '');
+  const dia = d => d instanceof Date ? Utilities.formatDate(d, tz, 'yyyy-MM-dd') : String(d || '');
+  const v = (r, k) => r[c[k] - 1];
+  const lista = filas.filter(r => v(r, 'ID')).map(r => ({
+    alta: f(v(r, 'Fecha de registro')), app: String(v(r, 'App')), id: String(v(r, 'ID')), nombre: String(v(r, 'Nombre')),
+    celular: String(v(r, 'Celular')), plat: String(v(r, 'Plataforma')), ultima: f(v(r, 'Última vez')),
+    rut: String(v(r, 'RUT') || ''), nacimiento: dia(v(r, 'Fecha de nacimiento')),
+    peso: v(r, 'Peso (kg)') === '' || v(r, 'Peso (kg)') == null ? null : Number(v(r, 'Peso (kg)')),
+    correo: String(v(r, 'Correo') || ''), whatsapp: String(v(r, 'WhatsApp') || '')
+  })).sort((a, b) => a.alta < b.alta ? 1 : -1);
+  return out_({ ok: true, version: VERSION, lista: lista });
 }
 
 function hoja_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let h = ss.getSheetByName(HOJA);
-  if (!h) { h = ss.insertSheet(HOJA); h.appendRow(COLS); h.setFrozenRows(1); h.getRange('C:E').setNumberFormat('@'); }
+  if (!h) { h = ss.insertSheet(HOJA); h.appendRow(COLS); h.setFrozenRows(1); }
   return h;
 }
+
+// Ubica cada columna por su título. Si a la hoja le falta alguna (hojas de la versión 1), la agrega al final.
+function columnas_(h) {
+  const ancho = Math.max(h.getLastColumn(), 1);
+  const tit = h.getRange(1, 1, 1, ancho).getValues()[0].map(x => String(x).trim());
+  const c = {}, props = PropertiesService.getScriptProperties();
+  tit.forEach((t, i) => { if (t && !c[t]) c[t] = i + 1; });
+  let nuevas = false;
+  COLS.forEach(t => {
+    if (c[t]) return;
+    const col = h.getLastColumn() + 1;
+    h.getRange(1, col).setValue(t);
+    c[t] = col; nuevas = true;
+  });
+  // formato de texto: una vez por versión, o cuando se agregan columnas
+  if (nuevas || props.getProperty('formato') !== VERSION) {
+    TEXTO.forEach(t => h.getRange(2, c[t], Math.max(h.getMaxRows() - 1, 1), 1).setNumberFormat('@'));
+    props.setProperty('formato', VERSION);
+  }
+  return c;
+}
+
+function filaDe_(h, c, app, id) {
+  const n = h.getLastRow();
+  if (n < 2) return 0;
+  const ids = h.getRange(2, c['ID'], n - 1, 1).getValues(), apps = h.getRange(2, c['App'], n - 1, 1).getValues();
+  for (let i = 0; i < ids.length; i++) if (String(ids[i][0]) === id && String(apps[i][0]) === app) return i + 2;
+  return 0;
+}
+
 // Quita saltos y evita que la planilla lo lea como fórmula
 function limpio_(s, max) { s = String(s || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, max); return /^[=+\-@]/.test(s) ? "'" + s : s; }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }

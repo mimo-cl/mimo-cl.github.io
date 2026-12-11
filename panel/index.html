@@ -11,9 +11,9 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{color-scheme:light;--bg:#f4f5f7;--s1:#ffffff;--s2:#eef0f3;--line:#e1e4e8;--t1:#191919;--t2:#666;--t3:#8b8f96;
- --c1:#257de0;--c2:#f47230;--c3:#00b894;--c4:#e0452a;--ok:#008a17;--warn:#b07800;--bad:#d03b3c;--acc:#191919;--grid:#e8eaee}
+ --c1:#257de0;--c2:#f47230;--c3:#00b894;--c4:#e0452a;--c5:#6a4ce2;--c6:#ee7fac;--ok:#008a17;--warn:#b07800;--bad:#d03b3c;--acc:#191919;--grid:#e8eaee}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1114;--s1:#191919;--s2:#232529;--line:#2c2f34;--t1:#efefef;--t2:#9c9c9c;--t3:#7a7d83;
- --c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#ff5a3c;--ok:#0aac23;--warn:#d28e05;--bad:#eb6263;--acc:#efefef;--grid:#26292e}}
+ --c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#ff5a3c;--c5:#9887ef;--c6:#e24d8b;--ok:#0aac23;--warn:#d28e05;--bad:#eb6263;--acc:#efefef;--grid:#26292e}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--t1);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 main{max-width:980px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 14px 60px}
@@ -64,6 +64,15 @@ details summary{cursor:pointer;color:var(--t2);font-size:13px;margin-top:6px}
 .bar-row{display:grid;grid-template-columns:110px 1fr 44px;align-items:center;gap:8px;margin:5px 0;font-size:13px}
 .bar-row .tr{height:12px;background:var(--s2);border-radius:4px;overflow:hidden}.bar-row .tr i{display:block;height:100%;border-radius:0 4px 4px 0}
 .bar-row .n{text-align:right;font-variant-numeric:tabular-nums}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--t2);background:var(--s2);border-radius:99px;padding:1px 7px;margin:3px 4px 0 0;white-space:nowrap}
+.rut{font-variant-numeric:tabular-nums;color:var(--t2);font-size:12.5px;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;white-space:nowrap;text-align:left}
+/* Registrados en el teléfono: cada persona como tarjeta (nombre y app arriba, contacto, luego ID y fecha) */
+@media (max-width:640px){.regtab thead{display:none}.regtab,.regtab tbody{display:block}
+ .regtab tr{display:grid;grid-template-columns:1fr auto;grid-template-areas:'per app' 'con con' 'id alta';gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+ .regtab td{border:0;padding:0}.regtab td:nth-child(1){grid-area:per}.regtab td:nth-child(2){grid-area:con}
+ .regtab td:nth-child(3){grid-area:app;text-align:right;max-width:46vw}.regtab td:nth-child(3) .app{justify-content:flex-end}
+ .regtab td:nth-child(4){grid-area:id}.regtab td:nth-child(5){grid-area:alta;text-align:right}}
+.datos{color:var(--t2);font-size:12.5px;margin-top:2px}
 </style>
 </head>
 <body>
@@ -178,7 +187,7 @@ details summary{cursor:pointer;color:var(--t2);font-size:13px;margin-top:6px}
 const API = 'https://script.google.com/macros/s/AKfycbzVAXe-wM8xVHy9DOyh-EbtR9cfySFpLNvnYqR4-ZqMQR1GYJzkrj-Sovw02bKuq2AH/exec';
 const APPS = ['Mimo', 'Silla', 'Contador'];
 const NOMBRE = { Mimo: 'Mimo', Silla: 'Silla', Contador: 'Contador de Bolsillo' };
-const COL = { Mimo: 'var(--c1)', Silla: 'var(--c2)', Contador: 'var(--c3)', Yunque: 'var(--c4)' };
+const COL = { Mimo: 'var(--c1)', Silla: 'var(--c2)', Contador: 'var(--c3)', Yunque: 'var(--c4)', Nutri: 'var(--c5)', Kine: 'var(--c6)' };
 const $ = id => document.getElementById(id);
 const fmt = n => Number(n || 0).toLocaleString('es-CL');
 const clp = n => '$' + fmt(Math.round(n || 0));
@@ -398,8 +407,23 @@ function tarjetaYunque() {
     <div class="rows"><span>Visitas a la página (mes)</span><span>${fmt(y.mes)}</span><span>Descargas APK (Android)</span><span>${fmt(y.apk)}</span><span>Abrieron en iPhone/web</span><span>${fmt(y.ios)}</span><span>Teléfonos que abrieron la app</span><span>${fmt(y.abrieron)}</span>${y.total != null ? `<span>Descargas totales</span><span>${fmt(y.total)}</span>` : ''}</div></div>`;
 }
 
-/* ---------- registrados: nombre, celular e ID (servidor registro.gs) ---------- */
+/* ---------- registrados (servidor registro.gs) ----------
+   Nombre, celular e ID de cada teléfono. Desde registro-2 también RUT, fecha de nacimiento, peso, correo y WhatsApp.
+   El RUT enlaza a la misma persona en YUNQUE, Nutri y Kine. */
 const REG_API = 'https://script.google.com/macros/s/AKfycbx9iktJinKiVznLXsAX1bQbLb_jmKx1bqqcHwCd-5--KD66al2Je8n0oDs-Z7yaMiS1/exec'; // URL del servidor de registros (termina en /exec)
+const REG_APPS = ['Yunque', 'Nutri', 'Kine', 'Mimo', 'Silla', 'Contador'];
+const nomApp = a => ({ Yunque: 'YUNQUE', Nutri: 'NUTRI', Kine: 'KINE' }[a] || a);
+const soloRut = s => String(s || '').toUpperCase().replace(/[^0-9K]/g, '');
+const rutBonito = r => { const m = String(r || '').match(/^(\d+)-([\dK])$/); return m ? m[1].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + '-' + m[2] : String(r || ''); };
+const kg = p => p == null || p === '' || isNaN(p) ? '' : String(Math.round(p * 10) / 10).replace('.', ',') + ' kg';
+const fNac = n => { const [y, m, d] = n.split('-'); return +d + ' ' + MES[+m - 1] + ' ' + y; };
+function edad(n) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(n || '')) return null;
+  const [y, m, d] = n.split('-').map(Number), h = new Date();
+  let e = h.getFullYear() - y;
+  if (h.getMonth() + 1 < m || (h.getMonth() + 1 === m && h.getDate() < d)) e--;
+  return e;
+}
 let REG = null, regErr = '', regApp = '', regQ = '';
 async function cargarReg() {
   const c = guardada('panel_regclave');
@@ -421,26 +445,54 @@ function pintarReg() {
     return;
   }
   if (!REG) { el.innerHTML = `<div class="empty">${esc(regErr || 'Cargando…')}</div>`; return; }
-  const apps = ['Yunque', 'Mimo', 'Silla', 'Contador'], cuenta = a => REG.filter(r => r.app === a).length;
-  $('rCuenta').textContent = REG.length + ' en total · ' + apps.filter(cuenta).map(a => (a === 'Yunque' ? 'YUNQUE' : a) + ' ' + cuenta(a)).join(' · ');
-  const q = regQ.toLowerCase(), lista = REG.filter(r => (!regApp || r.app === regApp) && (!q || (r.nombre + ' ' + r.celular + ' ' + r.id).toLowerCase().includes(q)));
+
+  // El enlace: cada RUT con las apps donde está registrado.
+  const porRut = {};
+  REG.forEach(r => { if (r.rut) (porRut[r.rut] = porRut[r.rut] || new Set()).add(r.app); });
+  const ruts = Object.keys(porRut), enlazadas = ruts.filter(k => porRut[k].size > 1).length;
+  const cuenta = a => REG.filter(r => r.app === a).length;
+  $('rCuenta').textContent = REG.length + ' en total · ' + REG_APPS.filter(cuenta).map(a => nomApp(a) + ' ' + cuenta(a)).join(' · ') +
+    (ruts.length ? ' · ' + ruts.length + ' con RUT (' + enlazadas + ' en 2 o más apps)' : '');
+
+  const q = regQ.toLowerCase().trim(), qr = soloRut(q);
+  const coincide = r => !q || [r.nombre, r.celular, r.whatsapp, r.correo, r.id].join(' ').toLowerCase().includes(q) || (qr.length >= 4 && soloRut(r.rut).includes(qr));
+  const enApp = r => !regApp || (regApp === 'enlazadas' ? !!r.rut && porRut[r.rut].size > 1 : r.app === regApp);
+  const lista = REG.filter(r => enApp(r) && coincide(r));
+  if (regApp === 'enlazadas' || (qr.length >= 7 && lista.every(r => r.rut === lista[0].rut))) // la misma persona queda junta
+    lista.sort((a, b) => a.rut < b.rut ? -1 : a.rut > b.rut ? 1 : REG_APPS.indexOf(a.app) - REG_APPS.indexOf(b.app));
+
   const wa = c => 'https://wa.me/' + String(c).replace(/\D/g, '');
   const cel = c => { const d = String(c).replace(/\D/g, ''); return /^569\d{8}$/.test(d) ? '+56 9 ' + d.slice(3, 7) + ' ' + d.slice(7) : c; };
-  el.innerHTML = `<div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap"><input id="rQ" class="btn" placeholder="Buscar nombre, celular o ID" value="${esc(regQ)}" style="flex:1;min-width:150px;text-align:left">
-    <select id="rApp" class="btn" style="padding:5px 8px"><option value="">Todas las apps</option>${apps.map(a => `<option value="${a}"${a === regApp ? ' selected' : ''}>${a === 'Yunque' ? 'YUNQUE' : a}</option>`).join('')}</select>
+  const punto = (a, t) => `<span class="dot" style="background:${COL[a] || 'var(--t3)'}${t ? ';width:8px;height:8px' : ''}"></span>`;
+  const fila = r => {
+    const e = edad(r.nacimiento), datos = [e != null ? e + ' años' : '', kg(r.peso)].filter(Boolean).join(' · ');
+    const w = r.whatsapp || r.celular, celDistinto = r.whatsapp && r.whatsapp.replace(/\D/g, '') !== String(r.celular).replace(/\D/g, '');
+    const otras = r.rut ? REG_APPS.filter(a => a !== r.app && porRut[r.rut].has(a)) : [];
+    return `<tr><td><b>${esc(r.nombre)}</b>
+      ${r.rut ? `<div><button class="rut" data-rut="${esc(r.rut)}" title="Ver a esta persona en todas sus apps">RUT ${esc(rutBonito(r.rut))}</button></div>` : ''}
+      ${datos ? `<div class="datos"${r.nacimiento ? ` title="Nació el ${esc(fNac(r.nacimiento))}"` : ''}>${esc(datos)}</div>` : ''}</td>
+      <td style="white-space:nowrap"><a href="${wa(w)}" target="_blank" rel="noopener" style="color:inherit">${esc(cel(w))}</a>
+      ${celDistinto ? `<div class="tiny">Cel. ${esc(cel(r.celular))}</div>` : ''}
+      ${r.correo ? `<div class="tiny"><a href="mailto:${esc(r.correo)}" style="color:inherit">${esc(r.correo)}</a></div>` : ''}</td>
+      <td><span class="app" style="font-weight:600">${punto(r.app)}${esc(nomApp(r.app))}</span><div class="tiny">${esc(r.plat)}</div>
+      ${otras.length ? `<div title="Mismo RUT en otras apps"><span class="tiny">También en </span>${otras.map(a => `<span class="chip">${punto(a, 1)}${esc(nomApp(a))}</span>`).join('')}</div>` : ''}</td>
+      <td class="tiny" style="font-family:monospace">${esc(r.id)}</td><td style="white-space:nowrap" class="tiny">${esc(r.alta)}</td></tr>`;
+  };
+  el.innerHTML = `<div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap"><input id="rQ" class="btn" placeholder="Buscar nombre, RUT, celular, correo o ID" value="${esc(regQ)}" style="flex:1;min-width:150px;text-align:left">
+    <select id="rApp" class="btn" style="padding:5px 8px"><option value="">Todas las apps</option>${REG_APPS.map(a => `<option value="${a}"${a === regApp ? ' selected' : ''}>${nomApp(a)}</option>`).join('')}<option value="enlazadas"${regApp === 'enlazadas' ? ' selected' : ''}>Enlazadas por RUT</option></select>
     <button class="btn" id="rCsv">Descargar</button></div>
-    <div class="scroll"><table><thead><tr><th>Nombre</th><th>Celular</th><th>App</th><th>ID</th><th>Registro</th></tr></thead><tbody>${lista.map(r => `<tr><td><b>${esc(r.nombre)}</b></td>
-      <td style="white-space:nowrap"><a href="${wa(r.celular)}" target="_blank" rel="noopener" style="color:inherit">${esc(cel(r.celular))}</a></td>
-      <td><span class="app" style="font-weight:600"><span class="dot" style="background:${COL[r.app] || 'var(--t3)'}"></span>${r.app === 'Yunque' ? 'YUNQUE' : esc(r.app)}</span><div class="tiny">${esc(r.plat)}</div></td>
-      <td class="tiny" style="font-family:monospace">${esc(r.id)}</td><td style="white-space:nowrap" class="tiny">${esc(r.alta)}</td></tr>`).join('')}</tbody></table></div>
-    ${lista.length ? '' : '<div class="empty">Nadie coincide con la búsqueda.</div>'}
-    <p class="tiny" style="margin-top:8px">Toca el celular para abrir WhatsApp. <a href="#" id="rSalir" style="color:inherit">Olvidar clave en este teléfono</a></p>`;
+    <div class="scroll"><table class="regtab"><thead><tr><th>Persona</th><th>Contacto</th><th>App</th><th>ID</th><th>Registro</th></tr></thead><tbody>${lista.map(fila).join('')}</tbody></table></div>
+    ${lista.length ? '' : `<div class="empty">${regApp === 'enlazadas' && !q ? 'Todavía nadie está en más de una app con el mismo RUT.' : 'Nadie coincide con la búsqueda.'}</div>`}
+    <p class="tiny" style="margin-top:8px">Toca el número para abrir WhatsApp y el RUT para ver a esa persona en todas sus apps. <a href="#" id="rSalir" style="color:inherit">Olvidar clave en este teléfono</a></p>`;
   $('rQ').oninput = e => { regQ = e.target.value; const pos = e.target.selectionStart; pintarReg(); $('rQ').focus(); $('rQ').setSelectionRange(pos, pos); };
   $('rApp').onchange = e => { regApp = e.target.value; pintarReg(); };
+  el.querySelectorAll('.rut').forEach(b => b.onclick = () => { regQ = rutBonito(b.dataset.rut); regApp = ''; pintarReg(); $('cReg').scrollIntoView({ block: 'start' }); });
   $('rSalir').onclick = e => { e.preventDefault(); guardar('panel_regclave', null); REG = null; pintarReg(); };
   $('rCsv').onclick = () => {
-    const c = v => '"' + String(v).replace(/"/g, '""') + '"';
-    const csv = '\ufeffNombre;Celular;App;ID;Plataforma;Registro;Última vez\n' + lista.map(r => [r.nombre, r.celular, r.app, r.id, r.plat, r.alta, r.ultima].map(c).join(';')).join('\n');
+    const c = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const csv = '﻿Nombre;RUT;Fecha de nacimiento;Edad;Peso (kg);Correo;WhatsApp;Celular;App;Enlazada con;ID;Plataforma;Registro;Última vez\n' +
+      lista.map(r => [r.nombre, rutBonito(r.rut), r.nacimiento, edad(r.nacimiento) ?? '', r.peso == null ? '' : String(r.peso).replace('.', ','), r.correo, r.whatsapp, r.celular,
+        nomApp(r.app), r.rut ? REG_APPS.filter(a => a !== r.app && porRut[r.rut].has(a)).map(nomApp).join(' + ') : '', r.id, r.plat, r.alta, r.ultima].map(c).join(';')).join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'registrados.csv'; a.click();
   };
 }
