@@ -7,7 +7,7 @@ function planilla() {
     const d = { filas: [], formatos: {} };
     const sh = {
       d,
-      appendRow(r) { d.filas.push(r.slice()); },
+      appendRow(r) { d.filas.push(r.map(x => typeof x === 'string' && /^\+\d{8,15}$/.test(x) ? Number(x) : x)); }, // como Sheets: +569… queda como número
       setFrozenRows() { },
       getLastRow() { return d.filas.length; },
       getLastColumn() { return d.filas.reduce((m, r) => Math.max(m, r.length), 0); },

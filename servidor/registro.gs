@@ -167,7 +167,7 @@ function lista_(b) {
     celular: String(v(r, 'Celular')), plat: String(v(r, 'Plataforma')), ultima: f(v(r, 'Última vez')),
     rut: String(v(r, 'RUT') || ''), nacimiento: dia(v(r, 'Fecha de nacimiento')),
     peso: v(r, 'Peso (kg)') === '' || v(r, 'Peso (kg)') == null ? null : Number(v(r, 'Peso (kg)')),
-    correo: String(v(r, 'Correo') || ''), whatsapp: String(v(r, 'WhatsApp') || '')
+    correo: String(v(r, 'Correo') || ''), whatsapp: fonoTxt_(v(r, 'WhatsApp'))
   })).sort((a, b) => a.alta < b.alta ? 1 : -1);
   return out_({ ok: true, version: VERSION, lista: lista });
 }
@@ -200,6 +200,9 @@ function columnas_(h) {
   return c;
 }
 
+// La planilla puede guardar +569… como número y perder el +: se devuelve siempre con +
+function fonoTxt_(x) { const d = String(x == null ? '' : x).replace(/\D/g, ''); return d ? '+' + d : ''; }
+
 function filaDe_(h, c, app, id) {
   const n = h.getLastRow();
   if (n < 2) return 0;
@@ -211,3 +214,6 @@ function filaDe_(h, c, app, id) {
 // Quita saltos y evita que la planilla lo lea como fórmula
 function limpio_(s, max) { s = String(s || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, max); return /^[=+\-@]/.test(s) ? "'" + s : s; }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+// Ejecuta esta función una vez desde el editor para crear la hoja y dar permisos
+function preparar() { hoja_(); columnas_(hoja_()); }
