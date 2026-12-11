@@ -32,10 +32,17 @@
  *     Respuesta: {ok:true}  o  {ok:false, error:'datos'|'rut'|'nacimiento'|'peso'|'correo'|'whatsapp'|'limite'}
  *   { accion:'borrar', app, id }   borra el registro de ese teléfono (lo manda YUNQUE cuando el socio borra todo).
  *   { accion:'lista', clave }      solo el Panel: devuelve todos los registros.
+ *
+ * RESPALDO CIFRADO (versión 3, para YUNQUE Kine y las apps que lo usen):
+ *   La app cifra en el teléfono, con un código que solo tiene el usuario, y manda solo texto cifrado.
+ *   Aquí no se puede leer: sin el código no hay forma de abrirlo.
+ *   { accion:'respaldo_subir', app, id, datos }   id = 32 letras hex (huella del código); datos = base64, máx. 2 MB. Reemplaza el anterior.
+ *   { accion:'respaldo_bajar', app, id }          → { ok, fecha, datos }  o  { ok:false, error:'no_hay' }
+ *   { accion:'respaldo_borrar', app, id }         borra el respaldo.
  */
 const CLAVE = 'CAMBIA-ESTA-CLAVE';
 const HOJA = 'Registros';
-const VERSION = 'registro-2';
+const VERSION = 'registro-3';
 const APPS = ['Yunque', 'Nutri', 'Kine', 'Mimo', 'Silla', 'Contador'];
 const COLS = ['Fecha de registro', 'App', 'ID', 'Nombre', 'Celular', 'Plataforma', 'Última vez',
   'RUT', 'Fecha de nacimiento', 'Peso (kg)', 'Correo', 'WhatsApp'];
@@ -50,6 +57,9 @@ function doPost(e) {
   if (b.accion === 'registro') return registro_(b);
   if (b.accion === 'borrar') return borrar_(b);
   if (b.accion === 'lista') return lista_(b);
+  if (b.accion === 'respaldo_subir') return respaldoSubir_(b);
+  if (b.accion === 'respaldo_bajar') return respaldoBajar_(b);
+  if (b.accion === 'respaldo_borrar') return respaldoBorrar_(b);
   return out_({ ok: false, error: 'accion' });
 }
 
@@ -146,6 +156,65 @@ function borrar_(b) {
     let f;
     while ((f = filaDe_(h, c, app, id))) { h.deleteRow(f); n++; }
   } finally { lock.releaseLock(); }
+  return out_({ ok: true, borrados: n });
+}
+
+/* ---------- respaldo cifrado ---------- */
+const HOJA_R = 'Respaldos', MAX_R = 2000000, PARTE = 45000;
+function respaldoOk_(b) {
+  const app = String(b.app || ''), id = String(b.id || '');
+  return APPS.indexOf(app) >= 0 && /^[a-f0-9]{32}$/.test(id) ? { app, id } : null;
+}
+function hojaR_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let h = ss.getSheetByName(HOJA_R);
+  if (!h) { h = ss.insertSheet(HOJA_R); h.appendRow(['ID', 'App', 'Fecha', 'Parte', 'Total', 'Datos']); h.setFrozenRows(1); h.getRange(2, 1, h.getMaxRows() - 1, 6).setNumberFormat('@'); }
+  return h;
+}
+function filasR_(h, app, id) {
+  const n = h.getLastRow();
+  if (n < 2) return [];
+  return h.getRange(2, 1, n - 1, 6).getValues().map((r, i) => ({ r, fila: i + 2 })).filter(x => String(x.r[0]) === id && String(x.r[1]) === app);
+}
+function frenoR_(k, max) {
+  const c = CacheService.getScriptCache(), n = +(c.get(k) || 0);
+  if (n >= max) return false;
+  c.put(k, String(n + 1), 600);
+  return true;
+}
+function respaldoSubir_(b) {
+  const k = respaldoOk_(b), d = String(b.datos || '');
+  if (!k || !d || d.length > MAX_R || !/^[A-Za-z0-9+/=]+$/.test(d)) return out_({ ok: false, error: 'datos' });
+  if (!frenoR_('rs' + k.id, 30)) return out_({ ok: false, error: 'limite' });
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  const fecha = new Date();
+  try {
+    const h = hojaR_();
+    filasR_(h, k.app, k.id).reverse().forEach(x => h.deleteRow(x.fila));
+    const partes = [];
+    for (let i = 0; i < d.length; i += PARTE) partes.push(d.slice(i, i + PARTE));
+    // cada parte parte con «b:» para que la planilla nunca la lea como fórmula (el base64 puede empezar con + o =)
+    partes.forEach((p, i) => h.appendRow([k.id, k.app, fecha.toISOString(), i + 1, partes.length, 'b:' + p]));
+  } finally { lock.releaseLock(); }
+  return out_({ ok: true, fecha: fecha.toISOString(), bytes: d.length });
+}
+function respaldoBajar_(b) {
+  const k = respaldoOk_(b);
+  if (!k) return out_({ ok: false, error: 'datos' });
+  if (!frenoR_('rb' + k.id, 20)) return out_({ ok: false, error: 'limite' });
+  const f = filasR_(hojaR_(), k.app, k.id).map(x => x.r).sort((a, b2) => a[3] - b2[3]);
+  if (!f.length) return out_({ ok: false, error: 'no_hay' });
+  const total = +f[0][4];
+  if (f.length !== total) return out_({ ok: false, error: 'incompleto' });
+  const fe = f[0][2];
+  return out_({ ok: true, fecha: fe instanceof Date ? fe.toISOString() : String(fe), datos: f.map(r => String(r[5]).replace(/^b:/, '')).join('') });
+}
+function respaldoBorrar_(b) {
+  const k = respaldoOk_(b);
+  if (!k) return out_({ ok: false, error: 'datos' });
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  let n = 0;
+  try { const h = hojaR_(); filasR_(h, k.app, k.id).reverse().forEach(x => { h.deleteRow(x.fila); n++; }); } finally { lock.releaseLock(); }
   return out_({ ok: true, borrados: n });
 }
 

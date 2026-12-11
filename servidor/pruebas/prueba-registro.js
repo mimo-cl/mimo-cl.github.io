@@ -118,7 +118,27 @@ ok(s.llamar({ accion: 'borrar', app: 'Yunque', id: 'noexiste' }).borrados === 0,
 
 console.log('Clave');
 ok(s.llamar({ accion: 'lista', clave: 'otra' }).error === 'clave', 'sin la clave no se ve la lista');
-ok(JSON.parse(s.ctx.doGet().t).version === 'registro-2', 'doGet dice la versión');
+ok(JSON.parse(s.ctx.doGet().t).version === 'registro-3', 'doGet dice la versión');
+
+console.log('Respaldo cifrado (YUNQUE Kine)');
+const ID = 'a'.repeat(31) + 'b', OTRO = 'c'.repeat(32);
+const grande = 'QUJD'.repeat(30000) + '+/=';   // 120 003 caracteres: se parte en 3 trozos
+ok(s.llamar({ accion: 'respaldo_bajar', app: 'Kine', id: ID }).error === 'no_hay', 'sin respaldo todavía: no_hay');
+const sub = s.llamar({ accion: 'respaldo_subir', app: 'Kine', id: ID, datos: grande });
+ok(sub.ok && sub.bytes === grande.length, 'sube un respaldo de 120 mil caracteres');
+const hr = s.SS.hojas.Respaldos;
+ok(hr.d.filas.length === 4 && hr.d.filas.slice(1).every(r => String(r[5]).startsWith('b:')), 'queda en 3 filas, cada trozo con «b:» para que no se lea como fórmula');
+let baj = s.llamar({ accion: 'respaldo_bajar', app: 'Kine', id: ID });
+ok(baj.ok && baj.datos === grande, 'lo baja completo y en orden');
+ok(s.llamar({ accion: 'respaldo_subir', app: 'Kine', id: ID, datos: '=HOLA+' }).ok && s.llamar({ accion: 'respaldo_bajar', app: 'Kine', id: ID }).datos === '=HOLA+', 'subir otra vez reemplaza el anterior (y un base64 que parte con = vuelve igual)');
+ok(hr.d.filas.length === 2, 'del respaldo anterior no quedan filas');
+ok(s.llamar({ accion: 'respaldo_bajar', app: 'Kine', id: OTRO }).error === 'no_hay', 'otro código no ve nada');
+ok(s.llamar({ accion: 'respaldo_bajar', app: 'Nutri', id: ID }).error === 'no_hay', 'otra app con el mismo id no ve nada');
+ok(s.llamar({ accion: 'respaldo_subir', app: 'Kine', id: 'corto', datos: 'QUJD' }).error === 'datos', 'id que no es una huella de 32 → datos');
+ok(s.llamar({ accion: 'respaldo_subir', app: 'Kine', id: OTRO, datos: '<script>' }).error === 'datos', 'datos que no son base64 → datos');
+ok(s.llamar({ accion: 'respaldo_subir', app: 'Kine', id: OTRO, datos: 'A'.repeat(2000001) }).error === 'datos', 'más de 2 MB → datos');
+ok(s.llamar({ accion: 'lista', clave: CL }).lista.every(r => r.app !== 'Kine' || r.id !== ID), 'los respaldos no aparecen en la lista del Panel');
+ok(s.llamar({ accion: 'respaldo_borrar', app: 'Kine', id: ID }).borrados === 1 && s.llamar({ accion: 'respaldo_bajar', app: 'Kine', id: ID }).error === 'no_hay', 'borrar el respaldo lo elimina');
 
 console.log('Hoja nueva desde cero');
 const s2 = cargar(CL);
