@@ -39,10 +39,18 @@
  *   { accion:'respaldo_subir', app, id, datos }   id = 32 letras hex (huella del código); datos = base64, máx. 2 MB. Reemplaza el anterior.
  *   { accion:'respaldo_bajar', app, id }          → { ok, fecha, datos }  o  { ok:false, error:'no_hay' }
  *   { accion:'respaldo_borrar', app, id }         borra el respaldo.
+ *
+ * AVANCE DEL PACIENTE (versión 4, para YUNQUE Kine):
+ *   El link de la pauta lleva un id al azar (32 letras hex). El paciente marca lo que hizo cada día y su dolor;
+ *   el kine lo lee con el mismo id. Aquí no hay nombres ni datos personales: solo el id, la fecha,
+ *   los ejercicios marcados, el dolor (0 a 10) y una nota corta.
+ *   { accion:'avance_subir', app, id, fecha:'AAAA-MM-DD', hechos:['rod01',…], total, dolor?, nota? }   una fila por día (se reemplaza)
+ *   { accion:'avance_ver', app, id }     → { ok, dias:[{ fecha, hechos, total, dolor, nota }] }  últimos 30 días
+ *   { accion:'avance_borrar', app, id }  borra todo el avance de esa pauta (cuando el kine borra al paciente).
  */
 const CLAVE = 'CAMBIA-ESTA-CLAVE';
 const HOJA = 'Registros';
-const VERSION = 'registro-3';
+const VERSION = 'registro-4';
 const APPS = ['Yunque', 'Nutri', 'Kine', 'Mimo', 'Silla', 'Contador'];
 const COLS = ['Fecha de registro', 'App', 'ID', 'Nombre', 'Celular', 'Plataforma', 'Última vez',
   'RUT', 'Fecha de nacimiento', 'Peso (kg)', 'Correo', 'WhatsApp'];
@@ -60,6 +68,9 @@ function doPost(e) {
   if (b.accion === 'respaldo_subir') return respaldoSubir_(b);
   if (b.accion === 'respaldo_bajar') return respaldoBajar_(b);
   if (b.accion === 'respaldo_borrar') return respaldoBorrar_(b);
+  if (b.accion === 'avance_subir') return avanceSubir_(b);
+  if (b.accion === 'avance_ver') return avanceVer_(b);
+  if (b.accion === 'avance_borrar') return avanceBorrar_(b);
   return out_({ ok: false, error: 'accion' });
 }
 
@@ -215,6 +226,58 @@ function respaldoBorrar_(b) {
   const lock = LockService.getScriptLock(); lock.waitLock(10000);
   let n = 0;
   try { const h = hojaR_(); filasR_(h, k.app, k.id).reverse().forEach(x => { h.deleteRow(x.fila); n++; }); } finally { lock.releaseLock(); }
+  return out_({ ok: true, borrados: n });
+}
+
+/* ---------- avance del paciente ---------- */
+const HOJA_A = 'Avances', DIAS_A = 30;
+function hojaA_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let h = ss.getSheetByName(HOJA_A);
+  if (!h) { h = ss.insertSheet(HOJA_A); h.appendRow(['ID', 'App', 'Fecha', 'Hechos', 'Total', 'Dolor', 'Nota', 'Hora']); h.setFrozenRows(1); h.getRange(2, 1, h.getMaxRows() - 1, 8).setNumberFormat('@'); }
+  return h;
+}
+function hoyA_(dd) { const d = new Date(Date.now() + (dd || 0) * 864e5); return Utilities.formatDate(d, Session.getScriptTimeZone(), 'yyyy-MM-dd'); }
+function fechaA_(x) { return x instanceof Date ? Utilities.formatDate(x, Session.getScriptTimeZone(), 'yyyy-MM-dd') : String(x); }
+function avanceSubir_(b) {
+  const k = respaldoOk_(b), fecha = String(b.fecha || '');
+  if (!k || !/^\d{4}-\d{2}-\d{2}$/.test(fecha) || fecha < hoyA_(-3) || fecha > hoyA_(1)) return out_({ ok: false, error: 'datos' });
+  const hechos = Array.isArray(b.hechos) ? b.hechos.map(String) : [];
+  if (hechos.length > 40 || hechos.some(x => !/^[A-Za-z0-9_\-]{1,60}$/.test(x))) return out_({ ok: false, error: 'datos' });
+  const total = Math.round(+b.total || 0), dolor = b.dolor === '' || b.dolor == null ? '' : Math.round(+b.dolor);
+  if (total < 0 || total > 60 || (dolor !== '' && !(dolor >= 0 && dolor <= 10))) return out_({ ok: false, error: 'datos' });
+  if (!frenoR_('as' + k.id, 60)) return out_({ ok: false, error: 'limite' });
+  const fila = [k.id, k.app, fecha, hechos.join(','), String(total), String(dolor), limpio_(b.nota, 200), new Date().toISOString()];
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    const h = hojaA_(), mias = filasA_(h, k.app, k.id), hoy = mias.filter(x => fechaA_(x.r[2]) === fecha);
+    if (hoy.length) h.getRange(hoy[0].fila, 1, 1, 8).setValues([fila]); else h.appendRow(fila);
+    // se guardan solo los últimos 60 días de cada pauta
+    mias.filter(x => fechaA_(x.r[2]) < hoyA_(-60)).reverse().forEach(x => h.deleteRow(x.fila));
+  } finally { lock.releaseLock(); }
+  return out_({ ok: true });
+}
+function filasA_(h, app, id) {
+  const n = h.getLastRow();
+  if (n < 2) return [];
+  return h.getRange(2, 1, n - 1, 8).getValues().map((r, i) => ({ r, fila: i + 2 })).filter(x => String(x.r[0]) === id && String(x.r[1]) === app);
+}
+function avanceVer_(b) {
+  const k = respaldoOk_(b);
+  if (!k) return out_({ ok: false, error: 'datos' });
+  if (!frenoR_('av' + k.id, 60)) return out_({ ok: false, error: 'limite' });
+  const desde = hoyA_(-DIAS_A);
+  const dias = filasA_(hojaA_(), k.app, k.id).map(x => x.r).filter(r => fechaA_(r[2]) >= desde)
+    .map(r => ({ fecha: fechaA_(r[2]), hechos: String(r[3] || '').split(',').filter(Boolean), total: +r[4] || 0, dolor: r[5] === '' ? null : +r[5], nota: String(r[6] || '') }))
+    .sort((a, c) => a.fecha < c.fecha ? -1 : 1);
+  return out_({ ok: true, dias });
+}
+function avanceBorrar_(b) {
+  const k = respaldoOk_(b);
+  if (!k) return out_({ ok: false, error: 'datos' });
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  let n = 0;
+  try { const h = hojaA_(); filasA_(h, k.app, k.id).reverse().forEach(x => { h.deleteRow(x.fila); n++; }); } finally { lock.releaseLock(); }
   return out_({ ok: true, borrados: n });
 }
 

@@ -118,7 +118,7 @@ ok(s.llamar({ accion: 'borrar', app: 'Yunque', id: 'noexiste' }).borrados === 0,
 
 console.log('Clave');
 ok(s.llamar({ accion: 'lista', clave: 'otra' }).error === 'clave', 'sin la clave no se ve la lista');
-ok(JSON.parse(s.ctx.doGet().t).version === 'registro-3', 'doGet dice la versión');
+ok(JSON.parse(s.ctx.doGet().t).version === 'registro-4', 'doGet dice la versión');
 
 console.log('Respaldo cifrado (YUNQUE Kine)');
 const ID = 'a'.repeat(31) + 'b', OTRO = 'c'.repeat(32);
@@ -146,5 +146,26 @@ ok(s2.llamar({ ...nuevo, id: 'kine0002' }).ok, 'primer registro en una planilla 
 const h2 = s2.SS.hojas.Registros;
 ok(h2.d.filas[0].length === 12 && h2.d.filas[1][7] === R1 && h2.d.filas[1][1] === 'Kine', 'crea la hoja con las 12 columnas');
 
+
+console.log('— avance del paciente');
+{
+  const s4 = cargar('clave-prueba'), AV = 'b'.repeat(32), OT = 'c'.repeat(32);
+  const hoy = s4.ctx.Utilities.formatDate(new Date(), 'America/Santiago', 'yyyy-MM-dd'), ayer = s4.ctx.Utilities.formatDate(new Date(Date.now() - 864e5), 'America/Santiago', 'yyyy-MM-dd');
+  ok(s4.llamar({ accion: 'avance_ver', app: 'Kine', id: AV }).dias.length === 0, 'sin avance todavía: lista vacía');
+  ok(s4.llamar({ accion: 'avance_subir', app: 'Kine', id: AV, fecha: ayer, hechos: ['rod01', 'rod05'], total: 3, dolor: 4, nota: 'me costó' }).ok, 'sube el avance de ayer');
+  ok(s4.llamar({ accion: 'avance_subir', app: 'Kine', id: AV, fecha: hoy, hechos: ['rod01'], total: 3, dolor: '' }).ok, 'sube el avance de hoy sin dolor');
+  ok(s4.llamar({ accion: 'avance_subir', app: 'Kine', id: AV, fecha: hoy, hechos: ['rod01', 'rod05', '3_4_Sit-Up'], total: 3, dolor: 2, nota: '=HACK()' }).ok, 'marcar más el mismo día reemplaza la fila');
+  const v = s4.llamar({ accion: 'avance_ver', app: 'Kine', id: AV });
+  ok(v.dias.length === 2 && v.dias[0].fecha === ayer && v.dias[1].hechos.length === 3 && v.dias[1].dolor === 2 && v.dias[0].dolor === 4, 've dos días, en orden, con lo marcado y el dolor');
+  ok(v.dias[1].nota.startsWith("'"), 'una nota que parece fórmula se guarda como texto');
+  ok(s4.SS.hojas['Avances'].d.filas.length === 3, 'una fila por día (más el encabezado)');
+  ok(s4.llamar({ accion: 'avance_ver', app: 'Kine', id: OT }).dias.length === 0, 'otra pauta no ve nada');
+  ok(s4.llamar({ accion: 'avance_subir', app: 'Kine', id: AV, fecha: '2020-01-01', hechos: [], total: 1 }).error === 'datos', 'fecha muy antigua → datos');
+  ok(s4.llamar({ accion: 'avance_subir', app: 'Kine', id: AV, fecha: hoy, hechos: ['<b>'], total: 1 }).error === 'datos', 'id de ejercicio raro → datos');
+  ok(s4.llamar({ accion: 'avance_subir', app: 'Kine', id: AV, fecha: hoy, hechos: [], total: 1, dolor: 11 }).error === 'datos', 'dolor fuera de 0–10 → datos');
+  ok(s4.llamar({ accion: 'avance_subir', app: 'Kine', id: 'corto', fecha: hoy, hechos: [], total: 1 }).error === 'datos', 'id que no es de 32 → datos');
+  ok(s4.llamar({ accion: 'avance_borrar', app: 'Kine', id: AV }).borrados === 2 && s4.llamar({ accion: 'avance_ver', app: 'Kine', id: AV }).dias.length === 0, 'borrar deja la pauta sin avance');
+  ok(JSON.parse(s4.ctx.doGet().t).version === 'registro-4', 'versión registro-4');
+}
 console.log(fallas ? `\n✘ FALLARON ${fallas} de ${total}` : `\n✔ TODO OK (${total} de ${total})`);
 process.exit(fallas ? 1 : 0);
