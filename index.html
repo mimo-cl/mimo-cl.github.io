@@ -287,6 +287,11 @@ nav .orb svg{width:24px;height:24px}nav button.fab.on .orb{transform:translateY(
 .fi-ideas{display:flex;flex-direction:column;gap:8px;margin:10px 0}.fi-ideas>div{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:color-mix(in srgb,var(--soft) 80%,var(--card))}.fi-ideas>div>span{font-size:22px}.fi-ideas p{flex:1;margin:0}.fi-ideas small{display:block;color:var(--muted);font-size:12px}
 .fi-hist{display:flex;flex-direction:column;gap:6px}.fh{display:flex;align-items:center;gap:10px;font-size:13.5px;padding:7px 0;border-bottom:1px dashed var(--line)}.fh span{color:var(--muted);width:62px;flex:none}.fh b{flex:1;font-weight:600}.fh em{font-style:normal}
 .racha{margin-top:8px;font-size:13px;background:rgba(255,255,255,.7);border-radius:12px;padding:6px 10px}
+.btnwa{width:100%;background:#1f9d57!important;color:#fff!important;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px}
+.hcoms{display:grid;gap:9px;margin-top:12px}.hcom{display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:12px 14px;border-radius:20px;background:var(--card)!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1.5px var(--line)!important;font-weight:600}
+.hcom i{width:46px;height:46px;flex:none;border-radius:15px;display:grid;place-items:center;color:#fff;background:var(--plum)}.hcom.wa i,.hcom.wa2 i{background:#1f9d57}.hcom.ig i{background:linear-gradient(45deg,#f9b233,#ee2a7b 45%,#8a3ab9)}
+.hcom span{flex:1;min-width:0}.hcom b{display:block;font-size:16px}.hcom small{display:block;color:var(--muted);font-size:13px;font-weight:500;margin-top:1px}.hcom em{font-style:normal;font-size:22px;color:var(--muted)}
+.hcom.wa{background:#e3f6ea!important;color:#123d26!important;box-shadow:inset 0 0 0 2px #1f9d57!important}.hcom.wa small,.hcom.wa em{color:#2f6448}
 .igpasos{margin:0 0 10px;padding-left:20px;line-height:1.55}.igpasos li{margin:4px 0}
 .iglink{background:var(--soft);border:1.5px dashed color-mix(in srgb,var(--plum) 45%,transparent);border-radius:12px;padding:9px 12px;font-weight:700;text-align:center;word-break:break-all}
 /* ---------- Diseño v4: fondo tranquilo, una sola superficie con color y la semana como muestrario de esmaltes ---------- */
@@ -407,6 +412,7 @@ nav button.fab.on .orb{transform:none;box-shadow:0 0 0 5px var(--card),0 0 0 8px
 <div class="sheet" id="sheet" onclick="if(event.target===this)closeSheet()"><div class="in" id="sheetIn"></div></div>
 <div class="toast" id="toast"></div>
 
+<script src="ilus.js"></script>
 <script>
 // ---------- marca y temas ----------
 function logoSVG(a,b,fg){const id='g'+(a+b).replace(/#/g,'');return `<svg viewBox="0 0 108 108" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="108" height="108" fill="url(#${id})"/><circle cx="22" cy="20" r="26" fill="#fff" opacity=".22"/><circle cx="92" cy="94" r="30" fill="#fff" opacity=".16"/><path d="M27 75V55a11 11 0 0 1 22 0v20M49 55a11 11 0 0 1 22 0v20" fill="none" stroke="${fg}" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 22l2.6 6.4 6.4 2.6-6.4 2.6L80 40l-2.6-6.4-6.4-2.6 6.4-2.6z" fill="${fg}"/><circle cx="90" cy="48" r="2.4" fill="${fg}" opacity=".85"/><circle cx="70" cy="18" r="1.8" fill="${fg}" opacity=".7"/></svg>`}
@@ -715,7 +721,7 @@ function guiaRedes(){
   <div class="card"><b style="color:#d6297b">Instagram · perfil</b><div class="muted">Cuenta de empresa: Editar perfil → Opciones de contacto → Agregar botón de acción → <b>Reservar</b> y pegas tu enlace. O en Enlaces, con el título "Reserva tu hora".</div></div>
   <div class="card"><b style="color:#1877f2">Facebook · página</b><div class="muted">En tu página toca <b>Agregar botón</b> → <b>Reservar ahora</b> → pega tu enlace. Queda fijo arriba de tu página.</div></div>
   <div class="card"><b style="color:#2aa3df">Telegram</b><div class="muted">Escribe "Reserva aquí", selecciona el texto, toca ⋮ → <b>Agregar enlace</b> y pega. Queda como texto azul que se puede tocar.</div></div>
-  <div class="card"><b style="color:#1fa855">WhatsApp</b><div class="muted">WhatsApp no deja esconder enlaces: siempre se ve. El botón <b>WhatsApp</b> de arriba ya arma un mensaje bonito con "👇 Aprieta aquí para reservar". En tu <b>Estado</b> sube el pantallazo del QR y pega el enlace en el texto.</div></div>
+  <div class="card"><b style="color:#1fa855">WhatsApp</b><div class="muted">WhatsApp no deja esconder enlaces: siempre se ve. En un chat, <b>Enviar a una clienta</b> ya arma el mensaje. Para tu <b>Estado</b> toca <b>Compartir → Mi estado de WhatsApp</b>: sube una imagen con tu logo y tu enlace.</div></div>
   <label>Texto para el botón (copia y pega)</label>
   <div class="row"><input id="ctaTxt" value="✨ Reserva tu hora aquí" maxlength="30"><button class="sm" onclick="copiarTexto(document.getElementById('ctaTxt').value)">Copiar</button></div>
   <div class="chips" style="margin-top:8px">${['✨ Reserva tu hora aquí','💅 Agenda tus uñas','👁️ Reserva tus pestañas','💇‍♀️ Reserva aquí','📅 Aprieta para reservar'].map(t=>`<button class="chip" onclick="document.getElementById('ctaTxt').value='${t}'">${t}</button>`).join('')}</div>`;
@@ -728,7 +734,7 @@ function compartirHTML(){
   if(!normTel(st.negocio.whatsapp))return `<div class="card"><b>Tu enlace de reservas</b><p class="muted">Escribe tu WhatsApp para crear el enlace que compartes en Instagram, WhatsApp, Facebook y Telegram.</p><input inputmode="tel" placeholder="9 1234 5678" onchange="st.negocio.whatsapp=this.value;save();render()"></div>`;
   if(!st.negocio.registrado)return regHTML('Activa tu enlace de reservas','Tus clientas reservan solas y la hora queda en tu agenda al tiro. Empiezas con 30 días gratis.');
   if(!L.codigo)return `<div class="card"><b>Tu enlace de reservas</b><p class="muted">Conéctate a internet para crear tu enlace.</p><button style="width:100%" onclick="verificar(true)">Crear mi enlace</button></div>`;
-  const N=st.negocio,LK=enlaceReserva(),n=N.nombre||'Mi salón',u=encodeURIComponent(LK),msg='✨ Reserva tu hora en '+n+'\n👇 Aprieta aquí para reservar:\n';
+  const N=st.negocio,LK=enlaceReserva(),n=N.nombre||'Mi salón',u=encodeURIComponent(LK);
   const h0=ymd(hoy()),mes=h0.slice(0,7),enl=st.citas.filter(c=>c.origen==='enlace'&&c.estado!=='cancelada');
   const prox=enl.filter(c=>c.estado==='agendada'&&c.fecha>=h0).sort((a,b)=>(a.fecha+hm(a.inicio)).localeCompare(b.fecha+hm(b.inicio)));
   const delMes=enl.filter(c=>c.fecha.slice(0,7)===mes),gen=delMes.filter(c=>c.estado!=='novino').reduce((t,c)=>t+(+c.precio||0),0);
@@ -746,7 +752,7 @@ function compartirHTML(){
    <p class="rdesc">Tus clientas eligen servicio, diseño, día y hora libre, y la reserva cae sola en tu agenda. Atiendes <b>${dtxt}</b> · ${N.inicio} a ${N.fin}${almuerzo()?` · almuerzo ${textoAlm()}`:''}.</p>
    <button class="rlink" onclick="copiarEnlace()"><span>${esc(LK.replace(/^https?:\/\//,''))}</span>${sic('copy')}</button>
    <textarea class="linkta" readonly style="position:absolute;left:-9999px;opacity:0">${esc(LK)}</textarea>
-   <div class="row" style="gap:10px;margin-top:12px"><button class="rbig" onclick="compartirNativo()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg>Compartir</button>
+   <div class="row" style="gap:10px;margin-top:12px"><button class="rbig" onclick="hojaCompartir()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg>Compartir</button>
    <a class="rbig ghostb" href="${esc(LK)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Ver mi página</a></div>
   </div>
   <div class="rstats"><div><b>${prox.length}</b><span>próximas por enlace</span></div><div><b>${delMes.length}</b><span>reservas este mes</span></div><div><b>${clp(gen)}</b><span>generado este mes</span></div></div>
@@ -755,7 +761,7 @@ function compartirHTML(){
   ${pubDiariaHTML()}
   <div class="sec">Compartir en</div>
   <div class="sgrid">
-   ${tile('wa',sic('wa'),'WhatsApp','https://wa.me/?text='+encodeURIComponent(msg+LK))}
+   ${tile('wa',sic('wa'),'WhatsApp','hojaCompartir(1)')}
    ${tile('ig',sic('ig'),'Instagram','instaHistoria()')}
    ${tile('fb',sic('fb'),'Facebook','https://www.facebook.com/sharer/sharer.php?u='+u)}
    ${tile('tg',sic('tg'),'Telegram','https://t.me/share/url?url='+u+'&text='+encodeURIComponent('Reserva tu hora en '+n))}
@@ -991,7 +997,7 @@ window.addEventListener('hashchange',revisarHash);
 
 // ---------- cuenta, plan y reservas en línea (mismo sistema que Silla) ----------
 const API='https://script.google.com/macros/s/AKfycbzVAXe-wM8xVHy9DOyh-EbtR9cfySFpLNvnYqR4-ZqMQR1GYJzkrj-Sovw02bKuq2AH/exec';
-const VERSION_APP='mimo-2.0',LKEY='mimo_lic';
+const VERSION_APP='mimo-2.1',LKEY='mimo_lic';
 let L=(()=>{try{return JSON.parse(localStorage.getItem(LKEY))||{}}catch(e){return{}}})();
 function saveL(){try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){}}
 if(!L.id){L.id='mimo-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);L.primera=ymd(hoy());saveL()}
@@ -1348,7 +1354,7 @@ const TOUR=[
  {tab:'servicios',hoja:'svc',q:'grp:Extras',t:'Extras',p:'Opcionales: se suman solo si la clienta los pide. Ej correcto: <b>Retiro · 15 · 3000</b>. ⚠️ No pongas el precio en minutos: 3000 minutos son 50 horas.'},
  {tab:'servicios',hoja:'svc',q:'btn:Guardar',t:'Guardar',p:'Guarda los cambios. Si algo no cuadra, Mimo te avisa antes de guardar.'},
  {tab:'publicar',q:'#view .card.hello',t:'Plan de publicaciones',p:'Cada día te dejamos tres historias hechas. Toca una: eliges el estilo, <b>Historia</b> o <b>Publicación</b>, y la compartes con su texto.'},
- {tab:'publicar',q:'.pubmas',t:'14 ideas de historia',p:'Para llenar horas, mostrar tu trabajo o conversar: encuestas, consejos, antes y después, lista de precios y más.'},
+ {tab:'publicar',q:'.pubmas',t:'15 ideas de historia',p:'Para llenar horas, mostrar tu trabajo o conversar: encuestas, consejos, antes y después, lista de precios y más.'},
  {tab:'publicar',q:'sec:Qué quiero publicar',t:'Qué quiero publicar',p:'Marca qué tipos de historia quieres en tu plan diario. Se van turnando.'},
  {tab:'publicar',q:'sec:Tu oferta',t:'Tu oferta',p:'Si la escribes, aparece en tus historias. Vacía no sale.'},
  {tab:'publicar',q:'sec:Recordatorio',t:'Recordatorio',p:'A qué hora y qué días te avisamos que publiques.'},
@@ -1404,7 +1410,7 @@ function tourSig(){if(tourI<TL.length-1){tourI++;tourDir=1;pintarTour()}else cer
 function tourAnt(){if(tourI>0){tourI--;tourDir=-1;pintarTour()}}
 function cerrarTour(){const g=document.getElementById('guia');if(g){g.style.display='none';g.innerHTML=''}tourAbreHoja(null);if(TL===TOUR)L.tour=1;L.nov=NOV_V;saveL();if(tab!=='agenda')go('agenda');window.scrollTo(0,0)}
 // ---------- Novedades: se muestran una vez después de cada actualización ----------
-const NOV_V='2026-12-23';
+const NOV_V='2026-12-29';
 const TOUR_PUB=[
  {tab:'publicar',q:'#view .card.hello',t:'Tres historias hechas cada día',p:'Una para llenar tus horas, una para mostrar tu trabajo y una para conversar con tus clientas. Cambian todos los días.'},
  {tab:'publicar',q:'#view .pubc button',t:'1. Toca Crear',p:'Se abre la vista previa antes de compartirla.'},
@@ -1414,7 +1420,7 @@ const TOUR_PUB=[
  {tab:'publicar',hoja:'prev',q:'btn:↻ Otra',t:'Otra idea',p:'Cambia a otro servicio, diseño, consejo o pregunta.'},
  {tab:'publicar',hoja:'prev',q:'#sheetIn .pvtxt',t:'Texto para acompañar',p:'Se manda junto con la imagen, con tu enlace de reservas.'},
  {tab:'publicar',hoja:'prev',q:'btn:Compartir',t:'4. Compartir',p:'Elige Instagram, WhatsApp o Facebook. En Instagram agrega el sticker <b>Enlace</b> y pega (ya queda copiado).'},
- {tab:'publicar',q:'.pubmas',t:'14 ideas',p:'Encuesta, caja de preguntas, consejo, antes y después, lista de precios, fechas especiales y más.'},
+ {tab:'publicar',q:'.pubmas',t:'15 ideas',p:'Encuesta, caja de preguntas, consejo, antes y después, lista de precios, fechas especiales y más.'},
  {tab:'publicar',q:'sec:Qué quiero publicar',t:'Qué quiero publicar',p:'Elige qué tipos quieres en tu plan de cada día.'},
  {t:'¡Listo! 📣',p:'Publica seguido y tus horas libres se llenan solas.'}];
 const TOUR_AG=[
@@ -1424,11 +1430,10 @@ const TOUR_AG=[
  {tab:'agenda',q:'.mas3',t:'Más opciones',p:'Confirmó, No vino y Cancelar están en ⋯. Si te equivocas, toca <b>Deshacer</b>.'},
  {t:'¡Listo! 💅',p:'Tu día completo de una mirada.'}];
 const NOVEDADES=[
- ['📸','Historias nuevas','8 estilos distintos y 14 ideas: encuestas, consejos, antes y después, lista de precios, fechas especiales.',()=>abrirTour(TOUR_PUB)],
- ['💅','Agenda renovada','Cada día es una uña que se pinta según tus horas tomadas. Los huecos libres se agendan con un toque.',()=>abrirTour(TOUR_AG)],
- ['↩️','Deshacer','Si cancelas una hora o eliminas a una clienta por error, toca Deshacer y vuelve.',()=>go('clientas')],
- ['📊','Caja con gráfico','Ve qué días ganaste más y cómo vas comparado con el mes pasado.',()=>go('caja')],
- ['📅','Días especiales','Cierra un día o ponle otro horario, sin tocar el resto de la semana.',()=>irA('ajustes','aj-horario')]];
+ ['🪞','Tu página de reservas, renovada','Tu logo en un espejo iluminado, dibujos por categoría, precios más claros y un boleto al reservar.',()=>{const u=enlaceReserva();if(u)window.open(u,'_blank');else go('reservar')}],
+ ['💚','Tu estado de WhatsApp con imagen','Se arma sola con tu logo, tus horas libres y tu enlace. Tus clientas lo tocan y reservan.',()=>{if(!L.codigo)return go('reservar');go('reservar');setTimeout(()=>crearPub(['reserva',''],0,true),200)}],
+ ['📲','Compartir más fácil','Elige dónde: tu estado, un chat, Instagram o copiar el enlace.',()=>{go('reservar');if(L.codigo)setTimeout(()=>hojaCompartir(),200)}],
+ ['✨','Estilo Espejo para tus historias','Un diseño nuevo, con los colores de tu app, para todas tus ideas de historia.',()=>go('publicar')]];
 function verNovedades(){document.getElementById('sheetIn').innerHTML=`<div class="row between"><h3>✨ Novedades en Mimo</h3><button class="ghost sm" onclick="cerrarNov()">Cerrar</button></div>
   <p class="muted" style="margin:0 0 10px">Tu app ya está actualizada, no tienes que descargar nada. Tus datos siguen igual.</p>
   ${NOVEDADES.map((n,i)=>`<div class="card row" style="gap:12px;align-items:center;margin-bottom:8px"><span style="font-size:28px">${n[0]}</span><div style="flex:1;min-width:0"><b>${n[1]}</b><div class="muted" style="font-size:13px">${n[2]}</div></div><button class="sm" onclick="irNov(${i})">Ver cómo</button></div>`).join('')}
@@ -1527,24 +1532,23 @@ function horasLibresHTML(){
   <div class="card hlcard"><p class="muted" style="margin:0 0 10px">¿Te quedan horas? Publícalas en tus redes y llénalas más rápido.</p>
    <div class="chips" style="margin-bottom:10px">${ds.map((f,i)=>chip(i,nomDia(f).split(' ')[0])).join('')}${ds.length>1?chip(9,'Próximos 3 días'):''}</div>
    ${bloques}
-   ${total?`<div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button class="rbig" style="flex:1.3" onclick="compartirHoras('historia')">${sic('ig')} Historia con horas</button><button class="rbig ghostb" onclick="compartirHoras('wa')">${sic('wa')} WhatsApp</button></div>
-   <button class="ghost sm" style="width:100%;margin-top:8px" onclick="compartirHoras('copiar')">Copiar texto para Facebook o estados</button>`:`<p class="muted" style="margin:10px 0 0;text-align:center">¡Agenda llena! 🎉 Prueba con otro día.</p>`}
+   ${total?`<div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button class="rbig" style="flex:1.3" onclick="compartirHoras('historia')">${sic('ig')} Historia con horas</button><button class="rbig ghostb" onclick="compartirHoras('wa')">${sic('wa')} Estado</button></div>
+   <button class="ghost sm" style="width:100%;margin-top:8px" onclick="compartirHoras('copiar')">Copiar texto para Facebook o un chat</button>`:`<p class="muted" style="margin:10px 0 0;text-align:center">¡Agenda llena! 🎉 Prueba con otro día.</p>`}
    <p class="muted" style="font-size:12px;margin:8px 0 0">Se muestran bloques libres de 1 hora. Tus clientas ven todas las opciones en el enlace.</p></div>`}
 function textoHoras(){const n=st.negocio.nombre||'mi salón';const ls=diasHL().map(f=>{const hs=horasLibres(f);return hs.length?'📅 '+nomDia(f)+': '+hs.map(hm).join(' · '):''}).filter(Boolean);
   return'✨ Horas disponibles en '+n+' ✨\n\n'+ls.join('\n')+'\n\n👉 Reserva al tiro aquí: '+enlaceReserva()}
 async function compartirHoras(modo){
   const tx=textoHoras();
-  if(modo==='wa'){window.open('https://wa.me/?text='+encodeURIComponent(tx),'_blank');return}
   if(modo==='copiar'){try{await navigator.clipboard.writeText(tx);toast('Texto copiado: pégalo en tu publicación')}catch(e){toast('No se pudo copiar')}return}
-  const ds=diasAbiertos(4);crearPub(['horas',hlSel===9&&ds.length>1?'3d':ds[hlSel]||ds[0]],hlSel+nDia())}
+  const ds=diasAbiertos(4);crearPub(['horas',hlSel===9&&ds.length>1?'3d':ds[hlSel]||ds[0]],hlSel+nDia(),modo==='wa')}
 // ---------- Plan de publicaciones ----------
 // ---------- Historias: 8 estilos de verdad distintos (letra, forma y color), 13 tipos de contenido ----------
-const HF={bod:"'Bodoni Moda','Playfair Display',Georgia,serif",shr:"Shrikhand,'Playfair Display',Georgia,serif",cav:"Caveat,'Dancing Script',cursive",bri:"'Bricolage Grotesque',Quicksand,system-ui,sans-serif",ita:"Italiana,'Playfair Display',Georgia,serif",pla:"'Playfair Display',Georgia,serif",qui:"Quicksand,system-ui,sans-serif",dan:"'Dancing Script',cursive"};
+const HF={bod:"'Bodoni Moda','Playfair Display',Georgia,serif",shr:"Shrikhand,'Playfair Display',Georgia,serif",cav:"Caveat,'Dancing Script',cursive",bri:"'Bricolage Grotesque',Quicksand,system-ui,sans-serif",ita:"Italiana,'Playfair Display',Georgia,serif",pla:"'Playfair Display',Georgia,serif",qui:"Quicksand,system-ui,sans-serif",yes:"'Yeseva One','Playfair Display',Georgia,serif",fig:"Figtree,Quicksand,system-ui,sans-serif",dan:"'Dancing Script',cursive"};
 let hFuentesP=null;
 function hFuentes(){if(hFuentesP)return hFuentesP;
-  if(!document.getElementById('hfont')){const l=document.createElement('link');l.id='hfont';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,24,600;0,24,800;1,24,600&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Caveat:wght@600;700&family=Italiana&family=Shrikhand&display=swap';document.head.appendChild(l);
+  if(!document.getElementById('hfont')){const l=document.createElement('link');l.id='hfont';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,24,600;0,24,800;1,24,600&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Caveat:wght@600;700&family=Figtree:wght@600;700;800&family=Italiana&family=Shrikhand&family=Yeseva+One&display=swap';document.head.appendChild(l);
     var cargo=new Promise(r=>{l.onload=r;l.onerror=()=>{l.remove();hFuentesP=null;r()}})}
-  const pide=()=>Promise.all(["800 60px 'Bodoni Moda'","600 60px 'Bodoni Moda'","italic 600 60px 'Bodoni Moda'","800 60px 'Bricolage Grotesque'","600 60px 'Bricolage Grotesque'","700 60px Caveat","600 60px Caveat","60px Italiana","60px Shrikhand","600 60px 'Playfair Display'","italic 500 60px 'Playfair Display'","700 60px Quicksand","700 60px 'Dancing Script'"].map(f=>document.fonts.load(f,'Añ¿$1').catch(()=>0)));
+  const pide=()=>Promise.all(["800 60px 'Bodoni Moda'","600 60px 'Bodoni Moda'","italic 600 60px 'Bodoni Moda'","800 60px 'Bricolage Grotesque'","600 60px 'Bricolage Grotesque'","700 60px Caveat","600 60px Caveat","60px Italiana","60px Shrikhand","60px 'Yeseva One'","600 60px Figtree","700 60px Figtree","800 60px Figtree","600 60px 'Playfair Display'","italic 500 60px 'Playfair Display'","700 60px Quicksand","700 60px 'Dancing Script'"].map(f=>document.fonts.load(f,'Añ¿$1').catch(()=>0)));
   return hFuentesP=Promise.race([Promise.resolve(cargo).then(pide),new Promise(r=>setTimeout(r,4000))]).catch(()=>0)}
 // --- herramientas de dibujo ---
 let HK=1; // escala (las sombras no se achican solas en las miniaturas)
@@ -1557,7 +1561,7 @@ function hFit(c,t,f,w,h,mx,mn,ml,lh){let s=mx,ls;for(;;s-=Math.max(2,Math.round(
   if(ls.length>ml){ls=ls.slice(0,ml);ls[ml-1]=ls[ml-1].replace(/[\s,.]+$/,'')+'…'}return{s,ls,h:ls.length*s*lh,lh,f}}
 function hPon(c,F,x,y,al){c.textAlign=al||'left';c.font=F.f(F.s);F.ls.forEach((l,i)=>c.fillText(l,x,y+F.s*(F.lh*.5+.31)+i*F.s*F.lh))}
 function hEstrella(c,x,y,r,col){c.save();c.translate(x,y);c.fillStyle=col;c.beginPath();for(let k=0;k<4;k++){const a=k*Math.PI/2;c.lineTo(Math.cos(a)*r,Math.sin(a)*r);c.quadraticCurveTo(0,0,Math.cos(a+Math.PI/2)*r,Math.sin(a+Math.PI/2)*r)}c.closePath();c.fill();c.restore()}
-function hFranja(c,g,P){if(!g.hist)return;const bw=640,bh=124,x=g.W/2-bw/2,y=g.H-330;c.save();c.fillStyle=P.f;if(P.s)hSom(c,26,8,P.s);rr(c,x,y,bw,bh,P.r==null?62:P.r);c.fill();hSin(c);
+function hFranja(c,g,P){if(!g.hist)return;if(g.wa){const bw=700,bh=112,x=g.W/2-bw/2,y=g.H-500;c.save();c.fillStyle=P.f;if(P.s)hSom(c,26,8,P.s);rr(c,x,y,bw,bh,P.r==null?56:P.r);c.fill();hSin(c);if(P.o){c.lineWidth=10;c.strokeStyle=P.o;c.stroke()}c.textAlign='center';c.fillStyle=P.t;c.font='700 '+(P.z||44)+'px '+(P.l||HF.qui);c.fillText('Toca el enlace de abajo 👇',g.W/2,y+bh/2+15);c.restore();return}const bw=640,bh=124,x=g.W/2-bw/2,y=g.H-330;c.save();c.fillStyle=P.f;if(P.s)hSom(c,26,8,P.s);rr(c,x,y,bw,bh,P.r==null?62:P.r);c.fill();hSin(c);if(P.o){c.lineWidth=10;c.strokeStyle=P.o;c.stroke()}
   c.setLineDash([14,10]);c.strokeStyle=P.t;c.globalAlpha=.55;c.lineWidth=4;rr(c,x+9,y+9,bw-18,bh-18,P.r==null?53:Math.max(0,P.r-9));c.stroke();c.globalAlpha=1;c.setLineDash([]);
   c.textAlign='center';c.fillStyle=P.t;c.font='700 '+(P.z||44)+'px '+(P.l||HF.qui);c.fillText('🔗 Coloca aquí tu link',g.W/2,y+bh/2+15);c.restore()}
 function hPie(c,g,t,col,f,al,x){if(g.hist)return;c.fillStyle=col;c.font=f;c.textAlign=al||'center';c.fillText(t,x==null?g.W/2:x,g.H-52)}
@@ -1592,7 +1596,30 @@ const hHora=(o)=>(c,x,y,w,h,s,t)=>{c.save();if(o.f){c.fillStyle=o.f;if(o.s)hSom(
 const hL=(f,w,it)=>s=>`${it?'italic ':''}${w} ${s}px ${f}`;
 // dos fotos (encuesta, antes y después)
 function hDos(c,M,B,marco,P){const gap=P.gap==null?30:P.gap,w=(B.w-gap)/2;M.fotos.forEach((im,i)=>{const x=B.x+i*(w+gap);marco(im,x,B.y,w,B.h,i);const t=M.ab[i],s=P.s||44;c.save();c.font=P.l(s);const tw=c.measureText(t).width+s*1.4;c.fillStyle=P.f;const px=x+w/2-tw/2,py=B.y+B.h-s*2.3;rr(c,px,py,tw,s*1.75,P.r==null?s:P.r);c.fill();c.fillStyle=P.c;c.textAlign='center';c.fillText(t,x+w/2,py+s*1.22);c.restore()})}
+// Espejo de camarín: el mismo diseño de la página de reservas
+const hMix=(a,b,t)=>{const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),p=h(a),q=h(b);return'#'+p.map((v,i)=>Math.round(v+(q[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+function hTono(k){const p=k||(st.negocio.tema==='noche'?'#c2447f':(TEMAS[st.negocio.tema]||TEMAS.algodon).v.plum);return{p,cl:hMix(p,'#ffffff',.36),dp:hMix(p,'#2b0b2c',.45),d2:hMix(p,'#2b0b2c',.72),bt:hMix(p,'#3a0522',.14),sf:hMix(p,'#ffffff',.86),ed:hMix(p,'#ffffff',.66)}}
+function hFocos(c,pts,r){for(const[x,y]of pts){c.save();c.fillStyle='#fffdf5';hSom(c,r*2.4,0,'rgba(255,238,180,.95)');c.beginPath();c.arc(x,y,r,0,7);c.fill();c.fill();hSin(c);c.lineWidth=r*.24;c.strokeStyle='#e3b06d';c.stroke();c.restore()}}
+function hOro(c,x,y,w,h){const l=c.createLinearGradient(x,y,x+w,y+h);l.addColorStop(0,'#fff7ea');l.addColorStop(.5,'#f1cf9f');l.addColorStop(1,'#d39c5a');return l}
+function hEspejoR(c,M,x,y,R,T){c.save();hSom(c,60,28,'rgba(40,5,30,.6)');c.fillStyle=hOro(c,x-R,y-R,2*R,2*R);c.beginPath();c.arc(x,y,R,0,7);c.fill();c.restore();const n=20,q=R*.88,pts=[];for(let i=0;i<n;i++){const a=i/n*2*Math.PI-Math.PI/2;pts.push([x+q*Math.cos(a),y+q*Math.sin(a)])}hFocos(c,pts,R*.063);
+  const r=R*.76;c.fillStyle='#fff';c.beginPath();c.arc(x,y,r,0,7);c.fill();if(M.logo)hEn(c,M.logo,()=>{c.beginPath();c.arc(x,y,r,0,7)},x-r,y-r,2*r,2*r);else{c.fillStyle=T.bt;c.font=hL(HF.yes,400)(R*.8);c.textAlign='center';c.fillText(M.n.trim().charAt(0).toUpperCase(),x,y+R*.28)}}
+function hEspejoA(c,im,x,y,w,h,n){const m=46;c.save();hSom(c,60,28,'rgba(40,5,30,.55)');c.fillStyle=hOro(c,x-m,y-m,w+2*m,h+2*m);hArco(c,x-m,y-m,w+2*m,h+2*m);c.fill();c.restore();const r=w/2+m/2,cx=x+w/2,cy=y+w/2,L=Math.PI*r,V=y+h-cy,tot=L+2*V,k=n||26,pts=[];for(let i=0;i<k;i++){let d=(i+.5)/k*tot;if(d<V)pts.push([cx-r,y+h-d]);else if(d<V+L){const a=Math.PI+(d-V)/r;pts.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}else pts.push([cx+r,cy+(d-V-L)])}hFocos(c,pts,14);hEn(c,im,()=>hArco(c,x,y,w,h),x,y,w,h)}
+function hNombre(c,M,x,y,w,mx,ml){const F=hFit(c,M.n,hL(HF.yes,400),w,mx*ml*1.2,mx,40,ml,1.1);c.fillStyle='#fff';hPon(c,F,x,y,'center');return F.h}
 const ESTILOS={
+ espejo:{n:'Espejo',pal:[{k:''},{k:'#8a5bd0'},{k:'#c2574a'}],
+  async pre(M){const N=st.negocio,fs=M.foto||M.fotos?[]:fotosCat().slice(0,2),rs=[M.rub,...N.rubros].filter((r,i,a)=>r&&a.indexOf(r)===i);
+   M.lados=fs.length===2?await Promise.all(fs.map(d=>cargarImg(imgDe(d)).catch(()=>null))):window.ILU?await Promise.all([rs[0]||'unas',rs[1]||(rs[0]==='spa'?'facial':'spa')].map(r=>cargarImg(ILU.src(r)).catch(()=>null))):[]},
+  d(c,M,P,g){const{W,H}=g,T=hTono(P.k),post=!g.hist;let l=c.createLinearGradient(0,0,0,H*.62);l.addColorStop(0,T.cl);l.addColorStop(.42,T.p);l.addColorStop(.8,T.dp);l.addColorStop(1,T.d2);c.fillStyle=l;c.fillRect(0,0,W,H);
+   const mucho=(M.rows&&M.rows.length>4)||(M.hrs&&M.hrs.length>1)||M.qr||M.caja||M.ab&&!M.fotos||M.largo,t0=post?44:g.wa?120:170,yf=post?H-120:g.wa?H-444:H-268;let ys;
+   if(M.foto||M.fotos){const nh=hNombre(c,M,W/2,t0,W-140,post?64:78,1),y=t0+nh+86;if(M.foto){const w=post?430:g.wa?560:610,h=post?500:g.wa?640:750;hEspejoA(c,M.foto,W/2-w/2,y,w,h,post?22:28);ys=y+h-14}
+    else{const w=404,h=post?500:g.wa?600:680;M.fotos.forEach((im,i)=>{const x=i?W-w-84:84;hEspejoA(c,im,x,y,w,h,20);const f=hL(HF.fig,800)(48);c.font=f;const pw=c.measureText(M.ab[i]).width+64;c.fillStyle='#fff';hRr(c,x+w/2-pw/2,y+h-150,pw,90,45);c.fill();c.fillStyle=T.dp;c.textAlign='center';c.fillText(M.ab[i],x+w/2,y+h-88)});ys=y+h-14}}
+   else{const R=(post?160:mucho?(g.wa?168:190):g.wa?212:250),cy=t0+(post?16:36)+R,aw=R*1.72,ah=R*2.16,ay=cy-R*.98;
+    [0,1].forEach(i=>{const im=(M.lados||[])[i];if(!im)return;const cx=W/2+(i?1:-1)*R*1.32;c.save();c.translate(cx,ay+ah/2);c.rotate(i?.07:-.07);c.translate(-cx,-ay-ah/2);c.save();hSom(c,44,22,'rgba(50,5,35,.5)');c.fillStyle='#fff';hArco(c,cx-aw/2-9,ay-9,aw+18,ah+18);c.fill();c.restore();hEn(c,im,()=>hArco(c,cx-aw/2,ay,aw,ah),cx-aw/2,ay,aw,ah);c.restore()});
+    hEspejoR(c,M,W/2,cy,R,T);const yn=cy+Math.max(R,ah-R*.98)+(post?34:50),nh=hNombre(c,M,W/2,yn,W-140,post?72:mucho?84:g.wa?92:104,post||mucho||(g.wa&&M.n.length<25)?1:2);ys=yn+nh+(post?30:44)}
+   c.save();c.fillStyle='#fff';hSom(c,50,20,'rgba(30,0,25,.4)');rr(c,44,ys,W-88,yf-ys,76);c.fill();c.restore();
+   const E={al:'center',rad:44,ojo:{f:hL(HF.fig,800),c:T.bt,p:T.sf,s:36},tit:{f:hL(HF.yes,400),c:T.d2,s:M.largo?88:M.foto||M.fotos?92:120,lh:1.1,mh:.62},cif:{f:hL(HF.yes,400),c:T.bt,s:M.foto?96:150},txt:{f:hL(HF.fig,600),c:hMix(T.d2,'#ffffff',.22),s:44},hr:{s:62,n:3,d:hHora({c:T.bt,l:hL(HF.fig,800),f:T.sf,r:32})},row:46,fila:hL(HF.fig,700),filaC:T.d2,ab:[T.bt,T.d2]};
+   hCuerpo(c,M,{x:96,y:ys+36,w:W-192,h:yf-ys-(post?72:36+84)},E);
+   hFranja(c,g,{f:T.bt,t:'#fff',l:HF.fig,o:'#fff'});hPie(c,g,'Reserva en el link del perfil','#fff',hL(HF.fig,800)(38))}},
  revista:{n:'Revista',pal:[{b:'#f3b8cb',t:'#22060f',a:'#c40f45'},{b:'#b9d3f0',t:'#0d1a33',a:'#e0401a'},{b:'#ffffff',t:'#1a0e14',a:'#e3286f'}],
   d(c,M,P,g){const{W,H}=g,chica=M.foto&&Math.max(M.foto.width,M.foto.height)<900,F=chica?null:M.foto||(M.fotos&&M.fotos[0]),mt=g.hist?150:46;c.fillStyle=P.b;c.fillRect(0,0,W,H);
    const claro=!!F,tx=claro?'#fff':P.t;
@@ -1620,7 +1647,7 @@ const ESTILOS={
  noche:{n:'Noche',pal:[{b:'#4a1230',b2:'#1b0410',o:'#f0c890',t:'#fff1ea',a:'#ff9dbd'},{b:'#0e4636',b2:'#031a13',o:'#f2cf8d',t:'#f2fff8',a:'#ff9f9f'},{b:'#262b74',b2:'#090b26',o:'#ffd9a0',t:'#f3f2ff',a:'#ffa8d8'}],
   d(c,M,P,g){const{W,H}=g;const l=c.createRadialGradient(W/2,H*.36,60,W/2,H*.45,H*.72);l.addColorStop(0,P.b);l.addColorStop(1,P.b2);c.fillStyle=l;c.fillRect(0,0,W,H);
    let sd=77;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let i=0;i<44;i++){c.globalAlpha=.25+rnd()*.6;hEstrella(c,rnd()*W,rnd()*H,3+rnd()*(i%9?7:20),P.o)}c.globalAlpha=1;
-   const mx=54,my=g.hist?196:40,fh=(g.hist?H-372:H-40)-my;c.strokeStyle=P.o;c.lineWidth=4;hArco(c,mx,my,W-2*mx,fh);c.stroke();c.lineWidth=1.5;hArco(c,mx+18,my+18,W-2*mx-36,fh-36);c.stroke();
+   const mx=54,my=g.hist?196:40,fh=(g.hist?g.b-4:H-40)-my;c.strokeStyle=P.o;c.lineWidth=4;hArco(c,mx,my,W-2*mx,fh);c.stroke();c.lineWidth=1.5;hArco(c,mx+18,my+18,W-2*mx-36,fh-36);c.stroke();
    const E={al:'center',ojo:{f:hL(HF.pla,500,1),c:P.o,s:48},tit:{f:hL(HF.ita,400),c:P.t,s:M.foto||M.fotos?92:M.largo?100:134,lh:1.08,mh:.6},cif:{f:hL(HF.bod,600),c:P.o,s:M.foto?96:150},txt:{f:hL(HF.qui,600),c:P.t,s:40},hr:{s:48,n:3,d:hHora({c:P.t,l:hL(HF.bod,600),b:P.o,g:2.5})},row:42,fila:hL(HF.bod,600),filaC:P.t,ab:[P.o,P.a],abT:[P.b2,P.b2],rad:200};
    const yN=my+(g.hist?190:150);hMarca(c,M,W/2,yN,P.o,{s:56,f:hL(HF.ita,400)},'center',560);
    if(M.foto){const w=g.hist?600:470,h=g.hist?720:560,x=W/2-w/2,y=yN+48;c.save();c.strokeStyle=P.o;c.lineWidth=5;hArco(c,x-16,y-16,w+32,h+32);c.stroke();c.restore();hEn(c,M.foto,()=>hArco(c,x,y,w,h),x,y,w,h);const y2=y+h+50;hCuerpo(c,M,{x:130,y:y2,w:W-260,h:g.b-20-y2},E)}
@@ -1635,7 +1662,7 @@ const ESTILOS={
     if(M.fotos){c.fillStyle=P.b;c.fillRect(W/2-9,0,18,fh);M.ab.forEach((t,i)=>{c.save();c.font=hL(HF.bri,800)(62);const w2=c.measureText(t).width+56;c.fillStyle=i?P.a:P.t;c.fillRect(i*W/2+W/4-w2/2,fh-130,w2,104);c.fillStyle='#fff';c.textAlign='center';c.fillText(t,i*W/2+W/4,fh-56);c.restore()})}
     E.tit.c=P.t;E.tit.s=130;E.ojo.p=P.a;E.ojo.c=P.w;hCuerpo(c,M,{x:60,y:fh+44,w:W-120,h:g.b-fh-60},E,{cif:M.foto?1:0});
     if(M.foto&&M.cif){const r=150,x=W-r-44,y=fh-20;c.save();c.translate(x,y);c.rotate(-.16);c.fillStyle=P.a;c.beginPath();for(let k=0;k<32;k++){const a=k*Math.PI/16,q=k%2?r:r*.9;c.lineTo(Math.cos(a)*q,Math.sin(a)*q)}c.closePath();c.fill();c.fillStyle=P.w;c.textAlign='center';c.font=hL(HF.bri,600)(32);if(M.cifL)c.fillText(M.cifL,0,-34);let s=68;c.font=hL(HF.bri,800)(s);while(c.measureText(M.cif).width>r*1.6)c.font=hL(HF.bri,800)(--s);c.fillText(M.cif,0,M.cifL?32:22);c.restore()}}
-   else{const solo=!M.hrs&&!M.rows&&!M.qr&&!M.ab,tieneAb=M.txt||M.cif||M.hrs||M.rows||M.qr||M.ab||M.caja,yb=!tieneAb?H:g.hist?(M.hrs||M.rows||M.qr||M.ab?880:M.cifA?1180:1150):(M.hrs||M.rows||M.qr||M.ab?590:860);c.fillStyle=P.a;c.fillRect(0,0,W,yb);
+   else{const solo=!M.hrs&&!M.rows&&!M.qr&&!M.ab,tieneAb=M.txt||M.cif||M.hrs||M.rows||M.qr||M.ab||M.caja,yb=!tieneAb?H:g.wa?(M.hrs||M.rows||M.ab?860:M.cifA?1040:990):g.hist?(M.hrs||M.rows||M.qr||M.ab?880:M.cifA?1180:1150):(M.hrs||M.rows||M.qr||M.ab?590:860);c.fillStyle=P.a;c.fillRect(0,0,W,yb);
     c.save();c.beginPath();c.rect(0,0,W,yb);c.clip();c.fillStyle=P.t;c.globalAlpha=.13;c.beginPath();c.arc(W*.96,yb*.2,Math.min(330,yb*.36),0,7);c.fill();c.restore();
     hMarca(c,M,60,t0+40,P.w,{s:46,f:hL(HF.bri,800)},'left');
     if(M.cifA){hCuerpo(c,Object.assign({},M,{txt:'',caja:''}),{x:60,y:t0+90,w:W-120,h:yb-t0-150},Object.assign({},E,{cif:{f:E.cif.f,c:P.b,s:260},txt:{f:E.txt.f,c:P.w,s:52},v:'b'}));if(M.txt)hCuerpo(c,{txt:M.txt,caja:M.caja},{x:60,y:yb+44,w:W-120,h:g.b-yb-60},Object.assign({},E,{tit:Object.assign({},E.tit,{c:P.t})}))}
@@ -1687,11 +1714,12 @@ const ESTILOS={
    const marco=(im,x,y,w,h)=>{c.save();c.fillStyle='#fff';hSom(c,50,20,'rgba(160,70,120,.35)');rr(c,x-18,y-18,w+36,h+36,64);c.fill();c.restore();hEn(c,im,()=>rr(c,x,y,w,h,50),x,y,w,h)};
    let y=t0+90;if(M.foto){const w=g.hist?700:560,h=g.hist?760:600;marco(M.foto,W/2-w/2,y,w,h);y+=h+60}
    if(M.fotos){const h=g.hist?660:520;hDos(c,M,{x:70,y,w:W-140,h},marco,{gap:60,l:hL(HF.qui,700),f:'#c94a86',c:'#fff'});y+=h+60}
-   hCuerpo(c,M,{x:80,y,w:W-160,h:g.b-y},E);franja();function franja(){if(g.hist)franjaLink(c,W,H)}hPie(c,g,'Reserva en el link del perfil','#8f2f60',hL(HF.qui,700)(38))}}
+   hCuerpo(c,M,{x:80,y,w:W-160,h:g.b-y},E);franja();function franja(){if(g.wa)hFranja(c,g,{f:'#c94a86',t:'#fff',l:HF.qui});else if(g.hist)franjaLink(c,W,H)}hPie(c,g,'Reserva en el link del perfil','#8f2f60',hL(HF.qui,700)(38))}}
 };
 const HE=Object.keys(ESTILOS);
 // --- contenido ---
 const PUB_TIPOS={
+ reserva:{t:'Reserva tu hora',d:'Tu logo, tus próximas horas y tu link',ic:'🪞',c:'#c43f7f',g:1},
  horas:{t:'Horas libres',d:'Tus próximas horas con tu link',ic:'🗓️',c:'#d6488a',g:1},
  cupos:{t:'Últimos cupos',d:'Cuántas horas te quedan esta semana',ic:'⏳',c:'#e0592a',g:1},
  oferta:{t:'Oferta',d:'Tu promoción del momento',ic:'🏷️',c:'#e0892a',g:1},
@@ -1724,9 +1752,9 @@ function fechaEspecial(){const h=ymd(hoy()),y=+h.slice(0,4),m=segDomMayo(y),F=[
   [y+'-01-01',y+'-01-12','Parte el año regalona','Tu primera cita del año te está esperando.','🌟'],[y+'-02-04',y+'-02-14','Lista para el Día del Amor','Con pareja, con amigas o contigo misma.','💘'],[y+'-02-22',y+'-03-04','Volvemos de vacaciones como nuevas','Marzo se pasa mejor arreglada.','🌻'],[y+'-03-05',y+'-03-08','Feliz Día de la Mujer','Hoy la cita es contigo.','💜'],
   [addDays(m,-14),addDays(m,-1),'Regalonea a tu mamá','Regálale una hora en el salón. O vengan las dos.','💐'],[m,m,'Feliz día, mamá','Gracias por todo. Hoy te toca descansar.','💐'],[y+'-09-07',y+'-09-17','Lista para el 18','Agenda antes de que se llene la semana.','🇨🇱'],[y+'-10-20',y+'-10-30','Halloween con uñas a la altura','Pide tu diseño con tiempo.','🎃'],[y+'-11-20',y+'-12-08','Temporada de graduaciones y matrimonios','Asegura tu hora con anticipación.','🎓'],[y+'-12-09',y+'-12-23','Llega lista a Navidad','Agenda tu hora antes del 24.','🎄'],[y+'-12-24',y+'-12-30','Recibe el año como te mereces','Agenda tu hora antes del 31.','🥂']];
   const e=F.find(f=>h>=f[0]&&h<=f[1]);if(!e)return null;const un=st.negocio.rubros.includes('unas');return{tit:e[2]==='Halloween con uñas a la altura'&&!un?'Lista para Halloween':e[2],txt:e[2].startsWith('Halloween')&&!un?'Agenda tu hora con tiempo.':e[3],emo:e[4]}}
-function pubCfg(){const p=st.negocio.pub||{};return{on:p.on!==false,horas:p.horas||['10:00'],dias:p.dias||[1,2,3,4,5,6,0],oferta:p.oferta||{t:'',d:''},hecho:p.hecho||{},pro:!!p.pro,tv:2,tipos:Array.isArray(p.tipos)&&p.tipos.length?p.tipos.filter(k=>PUB_TIPOS[k]):Object.keys(PUB_TIPOS)}}
+function pubCfg(){const p=st.negocio.pub||{};return{on:p.on!==false,horas:p.horas||['10:00'],dias:p.dias||[1,2,3,4,5,6,0],oferta:p.oferta||{t:'',d:''},hecho:p.hecho||{},pro:!!p.pro,tv:3,tipos:Array.isArray(p.tipos)&&p.tipos.length?p.tipos.filter(k=>PUB_TIPOS[k]):Object.keys(PUB_TIPOS)}}
 // Quien ya había elegido sus tipos recibe también los nuevos (una sola vez)
-(function(){const p=st.negocio.pub;if(p&&Array.isArray(p.tipos)&&p.tv!==2){const v=['horas','servicio','diseno','oferta','qr'];p.tipos=[...new Set([...p.tipos,...Object.keys(PUB_TIPOS).filter(k=>!v.includes(k))])];p.tv=2;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}})();
+(function(){const p=st.negocio.pub;if(p&&Array.isArray(p.tipos)&&p.tv!==3){const v=['horas','servicio','diseno','oferta','qr'];p.tipos=[...new Set([...p.tipos,...(p.tv===2?['reserva']:Object.keys(PUB_TIPOS).filter(k=>!v.includes(k)))])];p.tv=3;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}})();
 function rubDia(n){const a=st.negocio.rubros.filter(r=>TIPS[r]);return a.length?a[n%a.length]:'unas'}
 function cuposSemana(){let n=0,u='';for(const f of diasAbiertos(6)){if(f>addDays(ymd(hoy()),6))break;const k=horasLibres(f).length;if(k){n+=k;u=f}}return{n,u}}
 function atMes(){const m=ymd(hoy()).slice(0,7);return st.citas.filter(c=>c.estado==='hecha'&&c.fecha.slice(0,7)===m).length}
@@ -1738,13 +1766,14 @@ function pubHoy(){const P=pubCfg(),n=nDia(),out=[],T=k=>P.tipos.includes(k)&&!PU
   for(const g of[1,2,3]){let a=grupo(g);let m=n+g;if(g===3&&a.includes('fecha')&&a.length>1){if(n%3===0)a=['fecha'];else{a=a.filter(k=>k!=='fecha');m=n-Math.floor(n/3)}}if(a.length){const k=a[m%a.length];out.push([k,pubDato(k,Math.floor(m/a.length)+g)])}}
   if(out.length<3)for(const k of Object.keys(PUB_TIPOS)){if(out.length>=3)break;if(T(k))out.push([k,pubDato(k,n)])}
   return out.length?out:[['qr','']]}
-function estiloHoy(k,i){const n=nDia(),j=i==null?Object.keys(PUB_TIPOS).indexOf(k):i,q=n*3+j;let e=HE[q%HE.length];if(k==='antes'&&e==='chat')e='polaroid';return{e,p:Math.floor(q/HE.length)%3,f:(n*7+j*5)%FONDOS.length}}
+function estiloHoy(k,i){const n=nDia(),j=i==null?Object.keys(PUB_TIPOS).indexOf(k):i,q=n*3+j;let e=HE[q%HE.length];if(k==='antes'&&e==='chat')e='polaroid';if(k==='reserva')return{e:'espejo',p:0,f:0};return{e,p:Math.floor(q/HE.length)%3,f:(n*7+j*5)%FONDOS.length}}
 function pubHecho(k){return((pubCfg().hecho[ymd(hoy())])||[]).includes(k)}
 let ANTES=[null,null];
 const min1=s=>s?s.charAt(0).toLowerCase()+s.slice(1):s;
 async function hModelo(it){const[k,x]=it,N=st.negocio,M={k,n:N.nombre||'Mi salón',fecha:hoy().toLocaleDateString('es-CL',{day:'numeric',month:'long'}),rubs:((a)=>a.length>1?a.slice(0,-1).join(', ')+' y '+min1(a[a.length-1]):a[0]||'')(N.rubros.slice(0,3).map(r=>(RUBROS[r]||{n:''}).n.split(' ')[0]).filter(Boolean).map((z,i)=>i?min1(z):z)),logo:null,cierre:'¡Quiero! Ya la reservo 🙌'};
   if(N.logo)M.logo=await cargarImg(N.logo).catch(()=>null);
-  if(k==='horas'){const ds=x==='3d'?diasAbiertos(4).slice(0,3):[x];M.hrs=ds.map(f=>({lab:nomDiaLargo(f),hs:horasLibres(f).map(hm)})).filter(g=>g.hs.length);const h=ds[0]===ymd(hoy())&&ds.length===1;M.tit=h?'Me quedan horas para hoy':ds.length>1?'Mis próximas horas libres':'Horas para '+min1(nomDia(x).split(' ')[0]);M.preg=h?'Holaa, ¿te queda alguna hora para hoy?':'Holaa, ¿tienes hora estos días?';M.cierre='¡Tomo una! Gracias 💕'}
+  if(k==='reserva'){const fs=diasAbiertos(8).filter(z=>horasLibres(z).length);M.tit='Reserva tu hora';if(fs.length)M.hrs=fs.slice(0,horasLibres(fs[0]).length<3?2:1).map(f=>({lab:nomDiaLargo(f),hs:horasLibres(f).map(hm)}));else{M.rows=svcsAct().slice(0,4).map(s=>[s.nombre,(s.variantes.length?'desde ':'')+clp(s.precio)]);if(!M.rows.length){M.rows=null;M.txt='Elige tu servicio, el día y la hora.'}}M.preg='¿Cómo tomo hora contigo?';M.cierre='Listo, reservado ✅'}
+  else if(k==='horas'){const ds=x==='3d'?diasAbiertos(4).slice(0,3):[x];M.hrs=ds.map(f=>({lab:nomDiaLargo(f),hs:horasLibres(f).map(hm)})).filter(g=>g.hs.length);const h=ds[0]===ymd(hoy())&&ds.length===1;M.tit=h?'Me quedan horas para hoy':ds.length>1?'Mis próximas horas libres':'Horas para '+min1(nomDia(x).split(' ')[0]);M.preg=h?'Holaa, ¿te queda alguna hora para hoy?':'Holaa, ¿tienes hora estos días?';M.cierre='¡Tomo una! Gracias 💕'}
   else if(k==='cupos'){const q=cuposSemana();M.cif=String(q.n);M.cifA=1;M.cifL=(q.n===1?'hora libre':'horas libres')+' hasta el '+min1(nomDia(q.u)==='Hoy'?'día de hoy':nomDia(q.u)==='Mañana'?'día de mañana':nomDia(q.u));M.txt='Después de eso, a esperar la próxima semana. Elige la tuya en el link.';M.preg='¿Alcanzo hora esta semana?';M.cierre='Uy, voy al tiro 🏃‍♀️'}
   else if(k==='oferta'){const o=pubCfg().oferta;M.ojo='Oferta';M.tit=o.t||'Tu oferta';M.txt=o.d;M.preg='¿Tienen alguna promo? 👀';M.cierre='¡Me la llevo! 🙌'}
   else if(k==='diseno'){const d=st.catalogo.find(z=>z.id===x)||{},s=svc(d.servicioId);M.foto=await cargarImg(imgDe(d)).catch(()=>null);M.tit=d.nombre||'Nuevo trabajo';if(s){M.ojo=s.nombre;M.cif=clp(s.precio+(+d.precio||0));M.cifL=s.variantes.length?'desde':''}M.rub=s&&s.rubro;M.preg='¿Me haces unas así? 😍';if(M.rub!=='unas')M.preg='¿Me lo haces así? 😍';M.cierre='¡Las quiero! Ya reservo';if(M.rub!=='unas')M.cierre='¡Lo quiero! Ya reservo'}
@@ -1760,9 +1789,9 @@ async function hModelo(it){const[k,x]=it,N=st.negocio,M={k,n:N.nombre||'Mi saló
   else if(k==='fecha'){const F=fechaEspecial()||{tit:'Date un gusto',txt:'Agenda tu hora.'};M.tit=F.tit;M.txt=F.txt;M.preg='¿Alcanzas a verme antes? 🙏'}
   else{M.tit='Reserva tu hora en un minuto';M.qr=await qrCanvas(enlaceReserva(),470);M.txt='Escanea el código o toca el link.';M.preg='¿Cómo tomo hora contigo?';M.cierre='Listo, reservado ✅'}
   return M}
-async function hLienzo(it,hist,S,esc){await hFuentes();const M=await hModelo(it),W=1080,H=hist?1920:1350,cv=document.createElement('canvas');cv.width=W*esc;cv.height=H*esc;const c=cv.getContext('2d');c.scale(esc,esc);
-  const E=ESTILOS[S.e]||ESTILOS.clasico,P=E.pal?E.pal[(S.p||0)%E.pal.length]:{f:S.f||0};HK=esc;try{E.d(c,M,P,{W,H,hist,b:hist?H-368:H-130})}finally{HK=1}return cv}
-async function hImagen(it,hist,S){const cv=await hLienzo(it,hist,{e:S.e,p:S.p,f:S.f},1);return await new Promise(ok=>cv.toBlob(ok,'image/jpeg',.93))}
+async function hLienzo(it,hist,S,esc){await hFuentes();const wa=!!(hist&&S.wa);if(wa&&it[0]==='qr')it=['reserva',''];const M=await hModelo(it),W=1080,H=hist?1920:1350,cv=document.createElement('canvas');cv.width=W*esc;cv.height=H*esc;const c=cv.getContext('2d');c.scale(esc,esc);
+  const E=ESTILOS[S.e]||ESTILOS.clasico,P=E.pal?E.pal[(S.p||0)%E.pal.length]:{f:S.f||0};if(wa&&M.caja){M.caja='Respóndeme aquí mismo 💬';M.cajaH=150}if(E.pre)await E.pre(M);HK=esc;try{E.d(c,M,P,{W,H,hist,wa,b:hist?(wa?H-540:H-368):H-130})}finally{HK=1}return cv}
+async function hImagen(it,hist,S){const cv=await hLienzo(it,hist,{e:S.e,p:S.p,f:S.f,wa:S.wa},1);return await new Promise(ok=>cv.toBlob(ok,'image/jpeg',.93))}
 function togPubTipo(k){const a=pubCfg().tipos.filter(z=>!PUB_TIPOS[z].man),i=a.indexOf(k);if(i>=0){if(a.length===1)return toast('Deja al menos un tipo');a.splice(i,1)}else a.push(k);setPub('tipos',a)}
 function pubHoyDia(){return pubCfg().dias.includes(new Date().getDay())}
 function rachaPub(){const r=L.pubRacha;return r&&r.u&&r.u>=addDays(ymd(hoy()),-2)?r.n:0}
@@ -1787,6 +1816,7 @@ function pubDesc(it){const[k,x]=it;if(k==='horas'){const f=x==='3d'?diasAbiertos
 function hUna(k,x){const n=nDia();return a=>a[(n+k.length)%a.length]}
 function textoPub(it){const[k,x]=it,n=st.negocio.nombre||'mi salón',LK='\n👉 Reserva aquí: '+enlaceReserva(),u=hUna(k,x);
   if(k==='horas'){const ds=x==='3d'?diasAbiertos(4).slice(0,3):[x],ls=ds.map(f=>{const hs=horasLibres(f);return hs.length?`📅 ${nomDia(f)}: ${hs.slice(0,10).map(hm).join(', ')}${hs.length>10?' y más':''}`:''}).filter(Boolean).join('\n');return u(['Me quedan estas horas 💕','¿Te tinca venir? Tengo libre:','Horas disponibles en '+n+':'])+'\n'+ls+LK}
+  if(k==='reserva')return'✨ Reserva tu hora en '+n+LK;
   if(k==='cupos'){const q=cuposSemana();return u([`Me ${q.n===1?'queda':'quedan'} ${q.n} ${q.n===1?'hora':'horas'} esta semana ⏳`,`La semana se está llenando: ${q.n===1?'queda':'quedan'} ${q.n}.`])+LK}
   if(k==='servicio'){const s=svc(x)||{};return u([`${s.nombre} desde ${clp(s.precio||0)} 💅\nEn ${n} te dejamos preciosa.`,`Hoy recomiendo: ${s.nombre} ✨\nDesde ${clp(s.precio||0)}, dura ${dur(+s.min||0)}.`,`¿Hace cuánto que no te haces ${min1(s.nombre||'algo')}? 👀\nDesde ${clp(s.precio||0)}.`])+LK}
   if(k==='diseno'){const d=st.catalogo.find(z=>z.id===x)||{};return u([`${d.nombre||'Nuevo trabajo'} 📸\n¿Lo quieres? Pide "${d.nombre||''}" al reservar.`,`Recién salido de ${n}: ${d.nombre||'nuevo trabajo'} ✨\n¿Con quién lo vienes a hacer?`,`${d.nombre||'Este diseño'} 💖\nLo puedes elegir al reservar tu hora.`])+LK}
@@ -1802,8 +1832,8 @@ function textoPub(it){const[k,x]=it,n=st.negocio.nombre||'mi salón',LK='\n👉 
   return u([`Reserva tu hora en ${n} en 1 minuto, sin esperar respuesta 📲`,`Ya no tienes que escribirme para pedir hora: eliges tú misma 📲`])+LK}
 // miniaturas: se dibujan de a una y se guardan para no repetir el trabajo
 const MINI=new Map();const miniN={};
-function hClave(it,S,hist){const[k,x]=it,N=st.negocio;let d='';if(k==='horas'||k==='cupos')d=diasAbiertos(6).map(f=>horasLibres(f).join()).join('|');if(k==='servicio'||k==='precios'||k==='diseno')d=svcsAct().map(s=>s.nombre+s.precio+s.variantes.length).join();if(k==='gracias')d=atMes();if(k==='oferta')d=JSON.stringify(pubCfg().oferta);if(k==='antes')d=ANTES.map(z=>z&&z.src).join();
-  return[ymd(hoy()),k,x,S.e,S.e==='clasico'?S.f:S.p,hist,N.nombre,String(N.logo||'').length,N.rubros.join(),d].join('~')}
+function hClave(it,S,hist){const[k,x]=it,N=st.negocio;let d='';if(k==='horas'||k==='cupos'||k==='reserva')d=diasAbiertos(6).map(f=>horasLibres(f).join()).join('|');if(k==='servicio'||k==='precios'||k==='diseno')d=svcsAct().map(s=>s.nombre+s.precio+s.variantes.length).join();if(k==='gracias')d=atMes();if(k==='oferta')d=JSON.stringify(pubCfg().oferta);if(k==='antes')d=ANTES.map(z=>z&&z.src).join();
+  return[ymd(hoy()),k,x,S.e,S.e==='clasico'?S.f:S.p,hist,!!S.wa,N.tema,N.nombre,String(N.logo||'').length,N.rubros.join(),d].join('~')}
 async function pintaMinis(cola,lista){const n=miniN[cola]=(miniN[cola]||0)+1;for(const[id,it,S,hist]of lista){if(n!==miniN[cola])return;const el=document.getElementById(id);if(!el)continue;const key=hClave(it,S,hist);let cv=MINI.get(key);
   if(!cv)try{cv=await hLienzo(it,hist,S,.3);MINI.set(key,cv);if(MINI.size>60)MINI.delete(MINI.keys().next().value)}catch(e){continue}
   if(n!==miniN[cola])return;const e2=document.getElementById(id);if(e2){const cp=document.createElement('canvas');cp.width=cv.width;cp.height=cv.height;cp.getContext('2d').drawImage(cv,0,0);e2.innerHTML='';e2.appendChild(cp)}await new Promise(r=>setTimeout(r,0))}}
@@ -1856,25 +1886,26 @@ function publicarTipo(k){pubAz+=1+Math.floor(Math.random()*5);
   if(k==='fecha'&&!fechaEspecial())return toast('No hay una fecha especial cerca. Te avisaremos cuando llegue');
   crearPub([k,pubDato(k,nDia()+pubAz)],pubAz)}
 // Vista previa: estilo, color, historia o publicación, texto y compartir
-let PV={it:null,h:true,blob:null,url:'',n:0,e:'revista',p:0,f:0};
-function crearPub(it,i){Object.assign(PV,{it},estiloHoy(it[0],i));pintarPrev();openSheet()}
+let PV={it:null,h:true,wa:false,blob:null,url:'',n:0,e:'revista',p:0,f:0};
+function crearPub(it,i,wa){Object.assign(PV,{it,wa:!!wa,h:wa?true:PV.h},estiloHoy(it[0],i));pintarPrev();openSheet()}
+function pvModo(m){PV.h=m!=='post';PV.wa=m==='wa';pintarPrev()}
 function prevAlternativa(){const[k,x]=PV.it,a=k==='servicio'?svcsAct().map(s=>s.id):k==='diseno'?fotosCat().map(d=>d.id):null;if(a)return a.length>1?a[(a.indexOf(x)+1)%a.length]:null;
   if(k==='precios')return st.negocio.rubros.length>1?(+x||0)+1:null;if(k==='encuesta')return(+x||0)+1;if(['tip','pregunta','frase'].includes(k))return(+x||0)+1;return null}
 function pvColorTxt(){return PV.e==='clasico'?`Otro fondo: ${FONDOS[PV.f]} (${PV.f+1} de ${FONDOS.length})`:`Otro color (${PV.p+1} de 3)`}
 function pvEstilos(){return HE.filter(e=>!(PV.it[0]==='antes'&&e==='chat'&&0))}
 function pintarPrev(){const it=PV.it,k=it[0],T=PUB_TIPOS[k],ok=pubHecho(k);
   document.getElementById('sheetIn').innerHTML=`<div class="row between"><h3>${T.t}</h3><button class="ghost sm" onclick="closeSheet()">Cerrar</button></div>
-  <div class="chips" style="justify-content:center;margin:8px 0 12px"><button class="chip ${PV.h?'on':''}" onclick="PV.h=true;pintarPrev()">Historia</button><button class="chip ${PV.h?'':'on'}" onclick="PV.h=false;pintarPrev()">Publicación</button></div>
+  <div class="chips" style="justify-content:center;margin:8px 0 12px">${[['ig','Historia',PV.h&&!PV.wa],['wa','Estado WhatsApp',PV.wa],['post','Publicación',!PV.h]].map(([m,t,on])=>`<button class="chip ${on?'on':''}" aria-pressed="${on}" onclick="pvModo('${m}')">${t}</button>`).join('')}</div>
   ${k==='antes'?`<div class="row" style="gap:10px;margin-bottom:12px">${['Antes','Después'].map((t,i)=>`<label class="btn ${ANTES[i]?'ghost':''}" style="flex:1;margin:0">${ANTES[i]?'✓ ':'+ '}Foto ${t.toLowerCase()}<input type="file" accept="image/*" style="display:none" onchange="antesFoto(${i},event)"></label>`).join('')}</div>`:''}
   <div class="pvbox ${PV.h?'h':''}"></div>
   <div class="pvest" ${k==='antes'&&ANTES.some(z=>!z)?'hidden':''} role="listbox" aria-label="Estilo">${pvEstilos().map(e=>`<button role="option" data-e="${e}" class="${PV.e===e?'on':''}" onclick="pvEstilo('${e}')"><span class="mini" id="me_${e}"></span>${ESTILOS[e].n}</button>`).join('')}</div>
   <div class="row" ${k==='antes'&&ANTES.some(z=>!z)?'hidden':''} style="gap:8px;margin:10px 0 12px"><button class="ghost sm" id="pvCol" style="flex:1.5" onclick="pvColor()">🎨 ${pvColorTxt()}</button>${prevAlternativa()!=null?'<button class="ghost sm" style="flex:1" onclick="otraPrev()">↻ Otra idea</button>':''}</div>
-  <div class="pvtxt"><div class="row between"><small>Texto para acompañar</small><button class="ghost sm" onclick="copiarTextoPub()">Copiar</button></div><p>${esc(textoPub(it)).replace(/\n/g,'<br>')}</p></div>
-  <div class="row" style="gap:8px"><button style="flex:1.4" onclick="compartirPrev()">${sic('ig')} Compartir</button><a class="btn ghost" style="flex:1;text-align:center" href="https://wa.me/?text=${encodeURIComponent(textoPub(it))}" target="_blank" rel="noopener">${sic('wa')} WhatsApp</a></div>
+  <div class="pvtxt"><div class="row between"><small>Texto para acompañar</small><button class="ghost sm" onclick="copiarTextoPub()">Copiar</button></div><p>${esc(PV.wa?textoWA(it):textoPub(it)).replace(/\n/g,'<br>')}</p></div>
+  ${PV.wa?`<button class="btnwa" onclick="compartirWA()">${sic('wa')} Subir a mi estado</button><a class="btn ghost" style="display:block;text-align:center;margin-top:8px" href="https://wa.me/?text=${encodeURIComponent(textoPub(it))}" target="_blank" rel="noopener">Enviar solo el texto a una clienta</a>`:`<div class="row" style="gap:8px"><button style="flex:1.4" onclick="compartirPrev()">${sic('ig')} Compartir</button><button class="ghost" style="flex:1" onclick="pvModo('wa')">${sic('wa')} WhatsApp</button></div>`}
   <div class="row" style="gap:8px;margin-top:8px"><button class="ghost sm" style="flex:1" onclick="guardarPrev()">Guardar imagen</button><button class="ghost sm" style="flex:1" onclick="yaPublique()">${ok?'✓ Publicada':'✓ La publiqué'}</button></div>
-  <p class="muted" style="text-align:center;margin:12px 0 0">La franja <b>🔗 Coloca aquí tu link</b> es solo dibujo. En Instagram pon encima el sticker <b>Enlace</b> para que se pueda tocar.</p>`;
+  <p class="muted" style="text-align:center;margin:12px 0 0">${PV.wa?'En WhatsApp el enlace va en el texto, debajo de la imagen. Tus clientas lo tocan y reservan.':'La franja <b>🔗 Coloca aquí tu link</b> es solo dibujo. En Instagram pon encima el sticker <b>Enlace</b> para que se pueda tocar.'}</p>`;
   pintaPrevImg();pvMinis()}
-function pvMinis(){if(PV.it[0]==='antes'&&ANTES.some(z=>!z))return;const on=document.querySelector('.pvest .on');if(on)on.parentElement.scrollLeft=on.offsetLeft-120;pintaMinis('est',pvEstilos().map(e=>['me_'+e,PV.it,{e,p:PV.p,f:PV.f},PV.h]))}
+function pvMinis(){if(PV.it[0]==='antes'&&ANTES.some(z=>!z))return;const on=document.querySelector('.pvest .on');if(on)on.parentElement.scrollLeft=on.offsetLeft-120;pintaMinis('est',pvEstilos().map(e=>['me_'+e,PV.it,{e,p:PV.p,f:PV.f,wa:PV.wa},PV.h]))}
 function pintaPrevImg(){const n0=++PV.n,bx=()=>n0===PV.n?document.querySelector('#sheetIn .pvbox'):null,b0=bx();PV.blob=null;if(!b0)return;
   if(PV.it[0]==='antes'&&ANTES.some(z=>!z)){b0.classList.add('vacia');b0.innerHTML='<div class="muted">Elige las dos fotos y Mimo arma la imagen en el estilo que quieras.</div>';return}
   b0.classList.remove('vacia');
@@ -1892,7 +1923,22 @@ async function compartirPrevYa(){const b=PV.blob,it=PV.it;if(!b)return;const tx=
   const f=new File([b],'mimo-'+it[0]+'.jpg',{type:'image/jpeg'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:tx});marcarPub(it[0]);toast('En la historia agrega el sticker "Enlace" y pega');return}catch(e){if(e&&e.name==='AbortError')return}}
   descargarBlob(b,'mimo-'+it[0]+'.jpg');marcarPub(it[0]);toast('Imagen guardada: súbela a tu historia')}
-async function copiarTextoPub(){try{await navigator.clipboard.writeText(textoPub(PV.it));toast('Texto copiado')}catch(e){toast('No se pudo copiar')}}
+// Estado de WhatsApp: imagen + texto corto con el enlace (si el texto es largo, WhatsApp esconde el final)
+function textoWA(it){return textoPub(it).split('\n')[0].replace(/:$/,'')+'\n👇 Toca aquí para reservar\n'+enlaceReserva()}
+function compartirWA(){if(!PV.blob)return toast('Espera que termine la imagen');if((L.tipWA||0)>=3)return compartirWAYa();L.tipWA=(L.tipWA||0)+1;saveL();
+  document.getElementById('sheetIn').innerHTML=`<h3 style="margin-top:0">Sube la imagen a tu estado</h3>
+   <ol class="igpasos"><li>En el menú elige <b>WhatsApp</b>.</li><li>Toca <b>Mi estado</b>.</li><li>Mira que abajo salga el texto con tu enlace. Si no sale, mantén presionado el cuadro de texto y toca <b>Pegar</b>: ya está copiado.</li><li>Toca enviar.</li></ol>
+   <button class="btnwa" onclick="closeSheet();compartirWAYa()">${sic('wa')} Entendido, elegir WhatsApp</button>`;openSheet()}
+async function compartirWAYa(){const b=PV.blob,k=PV.it[0],tx=textoWA(PV.it);if(!b)return;try{await navigator.clipboard.writeText(tx)}catch(e){}
+  const f=new File([b],'mimo-estado.jpg',{type:'image/jpeg'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:tx});marcarPub(k);return}catch(e){if(e&&e.name==='AbortError')return}}
+  descargarBlob(b,'mimo-estado.jpg');marcarPub(k);toast('Imagen guardada y texto copiado: súbela a tu estado y pega el texto')}
+function hojaCompartir(solo){const n=st.negocio.nombre||'mi salón',LK=enlaceReserva(),op=(cl,ic,t,d,act)=>`<button class="hcom ${cl}" onclick="${act}"><i>${ic}</i><span><b>${t}</b><small>${d}</small></span><em>›</em></button>`;window._chat='✨ Reserva tu hora en '+n+'\n👇 Toca aquí para reservar:\n'+LK;
+  document.getElementById('sheetIn').innerHTML=`<div class="row between"><h3>${solo?'Compartir en WhatsApp':'¿Dónde la compartes?'}</h3><button class="ghost sm" onclick="closeSheet()">Cerrar</button></div>
+  <div class="hcoms">${op('wa',sic('wa'),'Mi estado de WhatsApp','Imagen con tu logo, tus horas libres y tu enlace',"crearPub(['reserva',''],0,true)")}
+  ${op('wa2',sic('wa'),'Enviar a una clienta','Mensaje corto con tu enlace',"window.open('https://wa.me/?text='+encodeURIComponent(window._chat),'_blank')")}
+  ${solo?'':op('ig',sic('ig'),'Historia de Instagram','La misma imagen, con espacio para tu link',"PV.h=true;crearPub(['reserva',''],0)")+op('cp',sic('copy'),'Copiar mi enlace','Para pegarlo donde quieras',"closeSheet();copiarEnlace()")+op('mas',sic('link'),'Otras apps','Facebook, Telegram, correo…',"closeSheet();compartirNativo()")}</div>`;openSheet()}
+async function copiarTextoPub(){try{await navigator.clipboard.writeText(PV.wa?textoWA(PV.it):textoPub(PV.it));toast('Texto copiado')}catch(e){toast('No se pudo copiar')}}
 function consejoLink(sig){if((L.tipIG||0)>=3)return sig();L.tipIG=(L.tipIG||0)+1;saveL();window._tipSig=sig;
   document.getElementById('sheetIn').innerHTML=`<h3 style="margin-top:0">🔗 Para que tu enlace se pueda tocar</h3><p class="muted" style="margin:0 0 10px">Instagram no deja que otra app ponga el enlace sola. Te lo dejamos <b>copiado</b>; en la historia haz esto:</p>
    <ol class="igpasos"><li>Toca el ícono de <b>stickers</b> 🙂 arriba.</li><li>Elige <b>🔗 Enlace</b> y mantén presionado para <b>Pegar</b>.</li><li>Toca <b>Personalizar texto</b> y escribe <b>Reserva tu hora</b>. Ponlo sobre la franja <b>🔗 Coloca aquí tu link</b>.</li></ol>
@@ -2038,7 +2084,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
   navigator.serviceWorker.register('sw.js').then(r=>{sw=r;rev=Date.now()}).catch(()=>{});
   // si queda abierta en segundo plano, busca la versión nueva al volver y la aplica cuando no estás escribiendo nada
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sw&&Date.now()-rev>36e5){rev=Date.now();sw.update().catch(()=>{})}});
-  const BUILD='mimo-v31'; // igual que VERSION en sw.js
+  const BUILD='mimo-v32'; // igual que VERSION en sw.js
   let hecho=false;navigator.serviceWorker.addEventListener('controllerchange',async()=>{if(!tenia||hecho)return;try{if((await(await fetch('sw.js?x='+Date.now(),{cache:'no-store'})).text()).includes("'"+BUILD+"'"))return}catch(e){return}hecho=true;
     const libre=()=>!document.getElementById('sheet').classList.contains('open')&&(document.getElementById('guia')||{style:{}}).style.display!=='block'&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'');const va=()=>{if(libre())location.reload();else setTimeout(va,4000)};va()})}catch(e){}}
 </script>

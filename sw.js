@@ -1,6 +1,6 @@
 // Mimo: guarda la app en el celular para que funcione sin internet.
-const VERSION = 'mimo-v31';
-const ARCHIVOS = ['./', './index.html', './reserva.html', './r.html', './manifest.webmanifest',
+const VERSION = 'mimo-v32';
+const ARCHIVOS = ['./', './index.html', './reserva.html', './r.html', './ilus.js', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png', './privacidad.html'];
 
 self.addEventListener('install', e => {
