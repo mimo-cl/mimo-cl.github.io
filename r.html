@@ -84,6 +84,15 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .pre{text-align:right;white-space:nowrap}.pre small{display:block;font-size:12.5px;color:var(--muted);line-height:1.1}.pre strong{font-weight:800;font-size:16.5px}
 .pre em{display:inline-block;font-style:normal;font-weight:700;font-size:13px;color:var(--ptx);background:var(--soft);border-radius:9px;padding:4px 10px;margin-top:5px}
 
+/* cómo llegar */
+.dirh{display:inline-flex;align-items:center;gap:7px;color:#fff;font-weight:600;font-size:15px;margin:9px 18px 0;padding:7px 14px 7px 11px;border-radius:999px;background:rgba(255,255,255,.17);text-align:left}.dirh svg{width:18px;height:18px;flex:none}
+.lleg{margin:22px 0 0;border-radius:26px;overflow:hidden;background:var(--card);box-shadow:0 14px 30px -22px var(--somb),0 0 0 1px var(--edge);scroll-margin-top:72px}
+.mapa{position:relative;display:block;height:172px;overflow:hidden;background:var(--soft)}.mapa>svg{position:absolute;inset:0;width:100%;height:100%}
+.pin{position:absolute;left:50%;top:50%;width:74px;height:74px;margin:-70px 0 0 -37px;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);background:var(--btn);box-shadow:-9px 9px 18px -5px rgba(50,5,35,.5)}
+.pin>div{position:absolute;inset:7px;border-radius:50%;overflow:hidden;background:#fff;transform:rotate(45deg);display:grid;place-items:center;font:400 30px/1 'Yeseva One',Georgia,serif;color:var(--btn)}.pin img{width:100%;height:100%;object-fit:cover}
+.lleg .tx{padding:18px}.lleg h2{font-size:22px}.lleg address{font-style:normal;font-weight:700;font-size:17px;margin-top:8px;overflow-wrap:anywhere}.lleg address small{display:block;font-weight:500;font-size:14.5px;color:var(--muted);margin-top:2px}
+.lleg .cta{margin-top:16px}.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.dos .cta{margin:0;min-height:48px;padding:0 10px;font-size:15.5px;width:100%}
+
 /* información */
 .info{margin:22px 0 0;border-radius:26px;padding:20px 18px;background:var(--soft)}
 .info h2{font-size:22px;margin-bottom:10px}.info dl{margin:0;display:grid;gap:7px}.info dl div{display:flex;justify-content:space-between;gap:14px}.info dt{color:var(--ink)}.info dd{margin:0;font-weight:700;text-align:right}
@@ -184,6 +193,7 @@ const V=h=>{document.getElementById('v').innerHTML=h};
 // ---------- íconos por servicio ----------
 const L=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const IC={reloj:'<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>',cal:'<rect x="3.500" y="5" width="17" height="15.500" rx="3.500"/><path d="M3.500 10h17M8 3v4M16 3v4"/>',izq:'<path d="m14.500 5.500-6.500 6.500 6.500 6.500"/>',der:'<path d="m9.500 5.500 6.500 6.500-6.500 6.500"/>',ok:'<path d="m5.500 12.500 4.300 4.300 8.700-9.300"/>',wa:'<path d="M4 20l1.300-4A8 8 0 1 1 8 18.700z"/>',
+ pin:'<path d="M12 21.500c4.500-4.300 7-7.900 7-11.200a7 7 0 0 0-14 0c0 3.300 2.500 6.900 7 11.200Z"/><circle cx="12" cy="10.300" r="2.600"/>',ruta:'<path d="M21 3 3 10.500l7.500 3 3 7.500z"/>',env:'<circle cx="18" cy="5" r="2.600"/><circle cx="6" cy="12" r="2.600"/><circle cx="18" cy="19" r="2.600"/><path d="m8.300 10.800 7.400-4.300M8.300 13.200l7.400 4.300"/>',
  tijera:'<circle cx="6" cy="6.500" r="2.700"/><circle cx="6" cy="17.500" r="2.700"/><path d="M8.300 8 20 17.500M8.300 16 20 6.500"/>',
  secador:'<path d="M4 6.500h9a4.500 4.500 0 0 1 0 9H4c1.200-3 1.200-6 0-9ZM9.500 15.500l1 5.500h3l-.7-5.600"/><circle cx="13" cy="11" r="1.600"/><path d="M20 8.500h1.500M20 13.500h1.500"/>',
  plancha:'<g transform="rotate(38 12 12)"><rect x="7.300" y="1.500" width="3.600" height="15" rx="1.800"/><rect x="13.100" y="1.500" width="3.600" height="15" rx="1.800"/><path d="M9.100 16.500q0 5 2.900 5t2.900-5M12 21.500V24"/></g>',
@@ -272,6 +282,21 @@ function horario(){const N=['Domingo','Lunes','Martes','Miércoles','Jueves','Vi
   Object.entries(P.e||{}).filter(([f])=>f>=hoyF()&&f<=mas(hoyF(),21)&&ds.includes(new Date(f+'T12:00').getDay())).sort().slice(0,4).forEach(([f,e])=>rs.push([may(loc(f,{weekday:'long',day:'numeric',month:'long'})),e.c?'Cerrado':(e.i||P.i)+' a '+(e.f||P.f)]));
   return rs.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}
 
+// ---------- cómo llegar: punto exacto, enlace de Google Maps o dirección escrita ----------
+const geoOk=()=>Array.isArray(P.geo)&&P.geo.length===2&&P.geo.every(n=>isFinite(n));
+const mapaOk=()=>/^https:\/\/(maps\.app\.goo\.gl\/|goo\.gl\/maps\/|(www\.)?google\.[a-z.]{2,6}\/maps|maps\.google\.[a-z.]{2,6}\/)/i.test(P.mapa||'')?P.mapa:'';
+const destino=()=>geoOk()?P.geo.join(','):P.dir;
+const uIr=()=>!geoOk()&&mapaOk()||'https://www.google.com/maps/dir/?'+new URLSearchParams({api:1,destination:destino()});
+const uVer=()=>!geoOk()&&mapaOk()||'https://www.google.com/maps/search/?'+new URLSearchParams({api:1,query:destino()});
+const uWaze=()=>'https://waze.com/ul?'+new URLSearchParams(geoOk()?{ll:P.geo.join(','),navigate:'yes'}:{q:P.dir,navigate:'yes'});
+async function compartirLugar(){const t=(P.n||'El salón')+'\n'+P.dir+(P.ref?'\n'+P.ref:''),u=uVer();
+  if(navigator.share){try{await navigator.share({title:P.n||'',text:t,url:u});return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(t+'\n'+u);toast('Ubicación copiada, ya la puedes pegar')}catch(e){toast('No se pudo copiar')}}
+// plano de fantasía: solo decora, el mapa de verdad se abre al tocarlo
+const plano=()=>`<svg viewBox="0 0 400 172" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-20 150Q90 118 150 190" fill="none" stroke="#9fd0ea" stroke-width="34" opacity=".6"/><rect x="268" y="96" width="86" height="60" rx="14" fill="#9bd3ae" opacity=".55"/><rect x="34" y="16" width="62" height="44" rx="12" fill="#9bd3ae" opacity=".45"/><g fill="none" stroke="var(--card)" stroke-linecap="round"><path d="M-10 78H410M206-10V182" stroke-width="17"/><path d="M118-10 92 182M310-10l24 192M-10 24 410 40M-10 128 410 140" stroke-width="8"/></g><path d="M20 78H206" stroke="var(--btn)" stroke-width="5" stroke-dasharray="1 11" stroke-linecap="round" fill="none"/></svg>`;
+const llegar=()=>`<section class="lleg" id="lleg"><a class="mapa" href="${esc(uVer())}" target="_blank" rel="noopener" aria-label="Abrir en Google Maps">${plano()}<span class="pin"><div>${cara(P.n)}</div></span></a><div class="tx"><h2>Cómo llegar</h2><address>${esc(P.dir)}${P.ref?`<small>${esc(P.ref)}</small>`:''}</address>
+  <a class="cta" href="${esc(uIr())}" target="_blank" rel="noopener">${L(IC.ruta)}Ver cómo llegar</a><div class="dos"><a class="cta sua" href="${esc(uWaze())}" target="_blank" rel="noopener">Abrir en Waze</a><button class="cta sua" onclick="compartirLugar()">${L(IC.env)}Compartir</button></div></div></section>`;
+
 // ---------- navegación: el botón "atrás" del celular vuelve un paso, no cierra la página ----------
 const conOps=s=>!!((s.v||[]).length||(s.e||[]).length||(s.g||[]).length);
 function avanza(p){r.paso=p;error='';try{history.pushState({p},'')}catch(e){}render();scrollTo(0,0)}
@@ -304,11 +329,12 @@ const fila=(s,i)=>{const p=partes(s.n),vs=(s.v||[]).length,ft=FOTOS.find(f=>f.s=
 function render(){
   if(r.paso===0){
     const rubs=[...new Set(X().map(s=>s.r))],fs=FOTOS.slice(0,2),lado=k=>fs.length===2?`<img src="${fs[k].i}" alt="">`:ilu(rubs[k]||(k?(rubs[0]==='spa'?'facial':'spa'):'unas'));
-    V(`<div class="port"><div class="esc"><div class="arco a">${lado(0)}</div><div class="arco b">${lado(1)}</div>${espejo(P.n)}</div><h1>${esc(P.n||'Tu salón')}</h1><p class="est">${estado()}</p><button class="cta" onclick="irRub('${rubs[0]||''}')">Reservar mi hora</button></div>
+    V(`<div class="port"><div class="esc"><div class="arco a">${lado(0)}</div><div class="arco b">${lado(1)}</div>${espejo(P.n)}</div><h1>${esc(P.n||'Tu salón')}</h1><p class="est">${estado()}</p>${P.dir&&!P.dv?`<button class="dirh" onclick="document.getElementById('lleg').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})">${L(IC.pin)}<span>${esc(P.dir)}</span></button>`:''}<button class="cta" onclick="irRub('${rubs[0]||''}')">Reservar mi hora</button></div>
     <div class="hoja">${rubs.length>1?`<div class="cats"><div>${rubs.map(k=>`<button data-k="${esc(k)}" onclick="irRub('${esc(k)}')">${ilu(k)}${(RUB[k]||[esc(k)])[0]}</button>`).join('')}</div></div>`:''}
     <div class="in">${FOTOS.length?`<h2 class="tit">Nuestros trabajos</h2><p class="muted">Toca el que te guste y resérvalo.</p><div class="gal">${FOTOS.map((f,k)=>`<button onclick="irFoto(${k})"><img src="${f.i}" alt="" loading="lazy"><b>${esc(f.n)}</b><small>${esc(partes(f.s).t)}</small></button>`).join('')}</div>`:''}
     ${rubs.map(k=>{const ls=X().map((s,i)=>[s,i]).filter(z=>z[0].r===k);return`<section class="rub" id="rb-${esc(k)}"><header style="${banda(k)}"><h2>${(RUB[k]||[esc(k)])[0]}</h2><p>${ls.length===1?'1 servicio':ls.length+' servicios desde '+clp(Math.min(...ls.map(z=>+z[0].p||0)))}</p>${ilu(k)}</header>${ls.map(z=>fila(...z)).join('')}</section>`}).join('')}
     ${X().length?'':'<p class="vac" style="margin-top:14px">Este salón todavía no publica sus servicios.</p>'}
+    ${P.dir?(P.dv?`<section class="info"><h2>Dónde queda</h2><p>Al confirmar tu hora te mostramos la dirección y cómo llegar.</p></section>`:llegar()):''}
     <section class="info"><h2>Horario de atención</h2><dl>${horario()}</dl>${P.w?`<a class="cta wa" href="https://wa.me/${esc(P.w)}" target="_blank" rel="noopener">${L(IC.wa)}Preguntar por WhatsApp</a>`:''}</section></div></div>`);
     marca.k=null;marca();return}
   const s=X()[r.i],c=sel(),pt=partes(s.n);
@@ -333,11 +359,12 @@ function render(){
     ${fijo(c,`${may(loc(r.f,{weekday:'short'})).replace('.','')} ${+r.f.slice(8)}, ${hm(r.h)}`,enviando?'Reservando…':'Confirmar',!enviando,'confirmar()')}</div>`);return}
   const ini=new Date(r.f+'T00:00');ini.setMinutes(r.h);const fin=new Date(ini.getTime()+c.m*60000),p2=n=>String(n).padStart(2,'0');
   const g=d=>d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+'T'+p2(d.getHours())+p2(d.getMinutes())+'00';
-  const cal='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(pt.t+' en '+(P.n||'el salón'))+'&dates='+g(ini)+'/'+g(fin)+'&ctz=America/Santiago';
+  const cal='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(pt.t+' en '+(P.n||'el salón'))+'&dates='+g(ini)+'/'+g(fin)+(P.dir?'&location='+encodeURIComponent(P.dir+(P.ref?' ('+P.ref+')':'')):'')+'&ctz=America/Santiago';
   const pc=['#fff','#ffd9e6','#ffc46b','#f9b9d3'];
   V(`<div class="fin">${Array.from({length:22},(_,i)=>`<i class="pet" style="left:${(i*37+9)%100}%;background:${pc[i%4]};animation-delay:${(i*97)%1300}ms"></i>`).join('')}${espejo(P.n,16)}<h1>¡Hora reservada!</h1><p>${datos.n?esc(datos.n.trim().split(' ')[0])+', te':'Te'} esperamos en ${esc(P.n||'el salón')}</p></div>
   <div class="in" style="margin-top:-66px;position:relative">${boleto(c,s)}<div class="acc"><a class="cta" href="${esc(cal)}" target="_blank" rel="noopener">${L(IC.cal)}Agregar a mi calendario</a>
   ${P.w?`<a class="cta sua" href="https://wa.me/${esc(P.w)}?text=${encodeURIComponent('Hola, reservé para el '+fl(r.f)+' a las '+hm(r.h)+'. ')}" target="_blank" rel="noopener">${L(IC.wa)}Cambiar o cancelar por WhatsApp</a>`:''}
+  </div>${P.dir?llegar():''}<div class="acc">
   <button class="cta sua" onclick="r={paso:0};yHome=0;cargar();scrollTo(0,0)">Hacer otra reserva</button></div></div>`);
 }
 async function confirmar(){
