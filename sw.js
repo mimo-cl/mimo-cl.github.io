@@ -1,5 +1,5 @@
 // Mimo: guarda la app en el celular para que funcione sin internet.
-const VERSION = 'mimo-v33';
+const VERSION = 'mimo-v34';
 const ARCHIVOS = ['./', './index.html', './reserva.html', './r.html', './ilus.js', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png', './privacidad.html'];
 

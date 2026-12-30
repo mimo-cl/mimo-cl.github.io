@@ -1000,7 +1000,7 @@ window.addEventListener('hashchange',revisarHash);
 
 // ---------- cuenta, plan y reservas en línea (mismo sistema que Silla) ----------
 const API='https://script.google.com/macros/s/AKfycbzVAXe-wM8xVHy9DOyh-EbtR9cfySFpLNvnYqR4-ZqMQR1GYJzkrj-Sovw02bKuq2AH/exec';
-const VERSION_APP='mimo-2.2',LKEY='mimo_lic';
+const VERSION_APP='mimo-2.3',LKEY='mimo_lic';
 let L=(()=>{try{return JSON.parse(localStorage.getItem(LKEY))||{}}catch(e){return{}}})();
 function saveL(){try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){}}
 if(!L.id){L.id='mimo-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);L.primera=ymd(hoy());saveL()}
@@ -1107,7 +1107,7 @@ function waCobro(){const p=plan(),n=normTel(p.cobro);if(!n)return'';return wa(n,
 function bannerPlan(){
   const p=plan();
   if(p.estado==='prueba'&&p.dias>7)return`<div class="card" style="background:var(--soft);cursor:pointer;padding:10px 14px;font-size:13px" onclick="abrirPlanes()"><div class="row between" style="gap:8px"><span>✦ Prueba gratis: te quedan <b>${p.dias} días</b>${promoAct()?'. 🔥 Si te suscribes ahora pagas <b>'+clp(+promoAct().planes[1]||3990)+'</b> al mes':''}</span><span class="tag" style="background:var(--plum);color:#fff">Suscribirme</span></div></div>`;
-  if(p.estado==='prueba'&&p.dias<=7)return`<div class="card" style="background:var(--soft);cursor:pointer" onclick="abrirPlanes()">✦ ${p.dias===0?'Tu prueba gratis termina <b>hoy</b>':'Te quedan <b>'+p.dias+' día'+(p.dias===1?'':'s')+'</b> de prueba gratis'}. ${promoAct()?'🔥 Última oportunidad de la promo: <b>'+clp(+promoAct().planes[1]||3990)+'</b> al mes.':'Toca para elegir tu plan.'}</div>`;
+  if(p.estado==='prueba'&&p.dias<=7)return`<div class="card" style="background:var(--soft);cursor:pointer" onclick="abrirPlanes()">✦ ${p.dias===0?'Tu prueba gratis termina <b>hoy</b>':''+(p.dias===1?'Te queda':'Te quedan')+' <b>'+p.dias+' día'+(p.dias===1?'':'s')+'</b> de prueba gratis'}. ${promoAct()?'🔥 Última oportunidad de la promo: <b>'+clp(+promoAct().planes[1]||3990)+'</b> al mes.':'Toca para elegir tu plan.'}</div>`;
   if(p.estado==='vencido')return`<div class="card" style="background:var(--warnbg);cursor:pointer" onclick="abrirPlanes()">Tu plan venció. Tienes <b>${p.quedaGracia} día${p.quedaGracia===1?'':'s'}</b> para pagar antes de que Mimo se pause.</div>`;
   return'';
 }
@@ -1267,11 +1267,27 @@ function planesBox(){const p=plan().precio||4990;
  <p class="muted" style="text-align:center;margin:8px 0 0;font-size:12px">🔒 Pago seguro con Mercado Pago · tu plan se activa solo</p></div>`}
 function elegirPlan(m){planSel=m;const b=document.getElementById('planesBox');if(b)b.outerHTML=planesBox()}
 function abrirPlanes(){document.getElementById('sheetIn').innerHTML=`<div class="row between"><h3>Elige tu plan</h3><button class="ghost sm" onclick="closeSheet()">Cerrar</button></div><p class="muted">Mientras más meses, más ahorras. Sin contratos: cuando termina, eliges de nuevo.</p>${planesBox()}`;openSheet()}
+// iPhone con Mimo instalada en la pantalla de inicio: la página de Mercado Pago se abre dentro de la app y sus botones pueden no responder. Se paga en Safari.
+const iosInst=()=>navigator.standalone===true;
+let pagoURL='';
+function hojaSafari(u,m){pagoURL=u;document.getElementById('sheetIn').innerHTML=`<div class="row between"><h3>Paga en Safari</h3><button class="ghost sm" onclick="closeSheet()">Cerrar</button></div>
+  <p class="muted">${nombrePlan(m)}, <b>${clp(precioPlan(m))}</b>. En iPhone el pago funciona mejor en Safari.</p>
+  <a class="btn suscribir" style="display:block;text-align:center" href="${esc(u.replace(/^https:/,'x-safari-https:'))}">Abrir en Safari</a>
+  <div class="card" style="background:var(--soft);margin:14px 0 0;box-shadow:none"><b>¿No se abrió Safari?</b><ol class="igpasos" style="margin:8px 0 10px"><li>Toca <b>Copiar enlace de pago</b>.</li><li>Abre <b>Safari</b> y pégalo arriba, donde van las direcciones.</li></ol>
+  <button style="width:100%" onclick="copiarTexto(pagoURL)">Copiar enlace de pago</button><button class="ghost" style="width:100%;background:var(--card);margin-top:8px" onclick="window.open('https://wa.me/?text='+encodeURIComponent('Mi enlace para pagar Mimo: '+pagoURL),'_blank')">Enviármelo por WhatsApp</button></div>
+  <p class="muted" style="margin:12px 0 0;text-align:center">Cuando termines de pagar, vuelve a Mimo. Tu plan se activa solo.</p>`;openSheet()}
+let espT=null;
+function marcarPend(){L.pagoPend=Date.now();L.pagoAntes=plan().estado+L.hasta;saveL()}
+function esperarPago(){if(espT||!L.pagoPend||Date.now()-L.pagoPend>3*3600e3)return;let n=0;const fin=()=>{clearInterval(espT);espT=null},f=async()=>{n++;try{await verificar()}catch(e){}
+  if(plan().estado==='pagado'&&plan().estado+L.hasta!==L.pagoAntes){fin();L.pagoPend=0;saveL();closeSheet();render();toast('✦ ¡Plan activo! Gracias por confiar en Mimo')}else if(n>20)fin()};espT=setInterval(f,3000);f()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)esperarPago()});
 async function pagarPlan(m){if(!navigator.onLine)return toast('Necesitas internet para pagar');toast('Abriendo Mercado Pago…');
- try{const j=await postAPI({accion:'checkout',id:L.id,meses:m});if(j.ok&&j.url){L.pagoPend=Date.now();saveL();location.href=j.url;return}
-  if(j.error==='sin-registro'){await verificar();const k=await postAPI({accion:'checkout',id:L.id,meses:m});if(k.ok&&k.url){location.href=k.url;return}}}catch(e){}
+ try{const j=await postAPI({accion:'checkout',id:L.id,meses:m});if(j.ok&&j.url){marcarPend();if(iosInst())return hojaSafari(j.url,m);location.href=j.url;return}
+  if(j.error==='sin-registro'){await verificar();const k=await postAPI({accion:'checkout',id:L.id,meses:m});if(k.ok&&k.url){marcarPend();if(iosInst())return hojaSafari(k.url,m);location.href=k.url;return}}}catch(e){}
  if(m===1&&!promoAct()){window.open('https://mpago.la/1dkyEa5','_blank')}else toast('No se pudo abrir el pago, intenta de nuevo')}
 function revisarRetornoPago(){const q=new URLSearchParams(location.search).get('pago');if(!q)return;try{history.replaceState(null,'',location.pathname)}catch(e){}
+ if(!st.negocio.registrado){const e=document.createElement('div');e.style.cssText='position:fixed;inset:0;z-index:999;background:var(--bg,#fbf7fb);display:grid;place-items:center;padding:28px;text-align:center';const mal=q==='error',rev=q!=='ok'&&!mal;
+  e.innerHTML=`<div style="max-width:340px"><div style="font-size:60px">${mal?'😕':rev?'⏳':'💗'}</div><h2 style="color:var(--plum);margin:12px 0 8px">${mal?'El pago no se completó':rev?'Tu pago está en revisión':'¡Pago recibido!'}</h2><p style="font-size:17px;line-height:1.45">${mal?'Vuelve a Mimo desde tu pantalla de inicio e inténtalo otra vez.':'Cierra esta página y vuelve a <b>Mimo</b> desde tu pantalla de inicio. Tu plan se activa solo'+(rev?' cuando se apruebe':' en un minuto')+'.'}</p></div>`;document.body.appendChild(e);return}
  if(q==='error'){toast('El pago no se completó. Puedes intentarlo de nuevo.');return}
  toast(q==='ok'?'¡Pago recibido! Activando tu plan…':'Tu pago está en revisión, te avisamos al activarse');let n=0;
  const t=setInterval(async()=>{n++;try{await verificar()}catch(e){}if(plan().estado==='pagado'||n>8){clearInterval(t);render();if(plan().estado==='pagado')toast('✦ ¡Plan activo! Gracias por confiar en Mimo')}},5000)}
@@ -1413,7 +1429,7 @@ function tourSig(){if(tourI<TL.length-1){tourI++;tourDir=1;pintarTour()}else cer
 function tourAnt(){if(tourI>0){tourI--;tourDir=-1;pintarTour()}}
 function cerrarTour(){const g=document.getElementById('guia');if(g){g.style.display='none';g.innerHTML=''}tourAbreHoja(null);if(TL===TOUR)L.tour=1;L.nov=NOV_V;saveL();if(tab!=='agenda')go('agenda');window.scrollTo(0,0)}
 // ---------- Novedades: se muestran una vez después de cada actualización ----------
-const NOV_V='2026-12-29b';
+const NOV_V='2026-12-29c';
 const TOUR_PUB=[
  {tab:'publicar',q:'#view .card.hello',t:'Tres historias hechas cada día',p:'Una para llenar tus horas, una para mostrar tu trabajo y una para conversar con tus clientas. Cambian todos los días.'},
  {tab:'publicar',q:'#view .pubc button',t:'1. Toca Crear',p:'Se abre la vista previa antes de compartirla.'},
@@ -1433,14 +1449,15 @@ const TOUR_AG=[
  {tab:'agenda',q:'.mas3',t:'Más opciones',p:'Confirmó, No vino y Cancelar están en ⋯. Si te equivocas, toca <b>Deshacer</b>.'},
  {t:'¡Listo! 💅',p:'Tu día completo de una mirada.'}];
 const NOVEDADES=[
- ['📍','Tu dirección y cómo llegar','Agrégala una vez. Tus clientas ven el mapa en tu página y al reservar, y tú la compartes con un toque.',()=>irA('ajustes','aj-ubic')],
+ ['💳','Pagar desde iPhone, más fácil','Si tienes Mimo en tu pantalla de inicio, el pago ahora se abre en Safari y tu plan se activa al volver.',()=>irA('ajustes','aj-plan'),'2026-12-29c'],
+ ['📍','Tu dirección y cómo llegar','Agrégala una vez. Tus clientas ven el mapa en tu página y al reservar, y tú la compartes con un toque.',()=>irA('ajustes','aj-ubic'),'2026-12-29b'],
  ['🪞','Tu página de reservas, renovada','Tu logo en un espejo iluminado, dibujos por categoría, precios más claros y un boleto al reservar.',()=>{const u=enlaceReserva();if(u)window.open(u,'_blank');else go('reservar')}],
  ['💚','Tu estado de WhatsApp con imagen','Se arma sola con tu logo, tus horas libres y tu enlace. Tus clientas lo tocan y reservan.',()=>{if(!L.codigo)return go('reservar');go('reservar');setTimeout(()=>crearPub(['reserva',''],0,true),200)}],
  ['📲','Compartir más fácil','Elige dónde: tu estado, un chat, Instagram o copiar el enlace.',()=>{go('reservar');if(L.codigo)setTimeout(()=>hojaCompartir(),200)}],
  ['✨','Estilo Espejo para tus historias','Un diseño nuevo, con los colores de tu app, para todas tus ideas de historia.',()=>go('publicar')]];
 function verNovedades(){document.getElementById('sheetIn').innerHTML=`<div class="row between"><h3>✨ Novedades en Mimo</h3><button class="ghost sm" onclick="cerrarNov()">Cerrar</button></div>
   <p class="muted" style="margin:0 0 10px">Tu app ya está actualizada, no tienes que descargar nada. Tus datos siguen igual.</p>
-  ${NOVEDADES.map((n,i)=>`<div class="card row" style="gap:12px;align-items:center;margin-bottom:8px"><span style="font-size:28px">${n[0]}</span><div style="flex:1;min-width:0"><b>${n[1]}</b><div class="muted" style="font-size:13px">${n[2]}</div></div><button class="sm" onclick="irNov(${i})">Ver cómo</button></div>`).join('')}
+  ${NOVEDADES.map((n,i)=>L.nov&&L.nov!==NOV_V&&(n[4]||'2026-12-29')<=L.nov?'':`<div class="card row" style="gap:12px;align-items:center;margin-bottom:8px"><span style="font-size:28px">${n[0]}</span><div style="flex:1;min-width:0"><b>${n[1]}</b><div class="muted" style="font-size:13px">${n[2]}</div></div><button class="sm" onclick="irNov(${i})">Ver cómo</button></div>`).join('')}
   <button class="ghost" style="width:100%;margin-top:4px" onclick="cerrarNov()">Entendido</button>`;openSheet()}
 function cerrarNov(){L.nov=NOV_V;saveL();closeSheet()}
 function irNov(i){L.nov=NOV_V;saveL();closeSheet();setTimeout(NOVEDADES[i][3],250)}
@@ -2118,7 +2135,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
   navigator.serviceWorker.register('sw.js').then(r=>{sw=r;rev=Date.now()}).catch(()=>{});
   // si queda abierta en segundo plano, busca la versión nueva al volver y la aplica cuando no estás escribiendo nada
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sw&&Date.now()-rev>36e5){rev=Date.now();sw.update().catch(()=>{})}});
-  const BUILD='mimo-v33'; // igual que VERSION en sw.js
+  const BUILD='mimo-v34'; // igual que VERSION en sw.js
   let hecho=false;navigator.serviceWorker.addEventListener('controllerchange',async()=>{if(!tenia||hecho)return;try{if((await(await fetch('sw.js?x='+Date.now(),{cache:'no-store'})).text()).includes("'"+BUILD+"'"))return}catch(e){return}hecho=true;
     const libre=()=>!document.getElementById('sheet').classList.contains('open')&&(document.getElementById('guia')||{style:{}}).style.display!=='block'&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'');const va=()=>{if(libre())location.reload();else setTimeout(va,4000)};va()})}catch(e){}}
 </script>
